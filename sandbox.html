@@ -1,0 +1,2393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中转衔接保障 — 携程</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f5f7;--surface:#fff;--surface2:#fbfbfd;
+  --ink:#1d1d1f;--ink2:#424245;--muted:#6e6e73;--muted2:#aeaeb2;
+  --border:rgba(0,0,0,0.08);--border2:rgba(0,0,0,0.12);
+  --blue:#0071e3;--blue-d:#0051a2;--blue-l:#e8f0fe;
+  --green:#34c759;--green-l:#e8fae8;--green-d:#1a7a2e;
+  --red:#ff3b30;--red-l:#fff1f0;--red-d:#b91c14;
+  --orange:#ff9500;--orange-l:#fff8e7;--orange-d:#b86800;
+  --r:16px;--r-sm:10px;--r-xs:6px;
+  --shadow-sm:0 1px 4px rgba(0,0,0,0.06),0 0 1px rgba(0,0,0,0.04);
+  --shadow:0 4px 20px rgba(0,0,0,0.07),0 1px 4px rgba(0,0,0,0.04);
+  --shadow-lg:0 16px 48px rgba(0,0,0,0.10),0 4px 16px rgba(0,0,0,0.06);
+}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+
+/* NAV */
+nav{background:rgba(245,245,247,.85);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--border);padding:0 32px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200}
+.nav-logo{font-size:18px;font-weight:700;color:var(--blue);letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.nav-logo .ico{width:28px;height:28px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.nav-tag{font-size:11px;color:var(--muted);font-weight:400;letter-spacing:.02em;background:rgba(0,0,0,0.04);padding:3px 8px;border-radius:20px}
+.nav-data{font-size:11px;color:var(--muted2);display:flex;align-items:center;gap:5px}
+.nav-data .dot{width:5px;height:5px;background:var(--green);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* HERO */
+.hero{background:linear-gradient(160deg,#fff 0%,#f0f4ff 100%);border-bottom:1px solid var(--border);padding:44px 40px 36px}
+.hero-inner{max-width:1200px;margin:0 auto}
+.hero-eyebrow{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+.hero-title{font-size:38px;font-weight:700;letter-spacing:-.03em;line-height:1.15;color:var(--ink);margin-bottom:10px}
+.hero-title span{color:var(--blue)}
+.hero-sub{font-size:16px;color:var(--muted);max-width:520px;font-weight:400}
+.hero-kpi{display:flex;gap:32px;margin-top:28px;flex-wrap:wrap}
+.kpi-item{display:flex;flex-direction:column}
+.kpi-val{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.kpi-val.warn{color:var(--orange-d)}
+.kpi-lbl{font-size:11px;color:var(--muted);margin-top:1px}
+
+/* DATE STRIP */
+.date-strip{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 40px}
+.date-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.date-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.date-pickers{display:flex;gap:8px;align-items:center}
+.date-sel{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r-sm);padding:7px 12px;font-size:13px;font-weight:500;color:var(--ink);outline:none;cursor:pointer;font-family:inherit;-webkit-appearance:none;appearance:none}
+.date-sel:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.15)}
+.hour-sel{background:var(--bg);border:1px solid var(--border2);border-radius:var(--r-sm);padding:7px 12px;font-size:13px;font-weight:500;color:var(--ink);outline:none;cursor:pointer;font-family:inherit;-webkit-appearance:none;appearance:none;min-width:200px}
+.date-ctx{margin-left:auto;display:flex;align-items:center;gap:10px}
+.ctx-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.ctx-win{background:var(--blue-l);color:var(--blue-d)}
+.ctx-spr{background:var(--green-l);color:var(--green-d)}
+.ctx-rain{background:var(--orange-l);color:var(--orange-d)}
+.ctx-sum{background:var(--red-l);color:var(--red-d)}
+.ctx-stat{font-size:12px;color:var(--muted)}
+.ctx-stat strong{color:var(--ink)}
+
+/* MAIN GRID */
+.main{max-width:1200px;margin:0 auto;padding:28px 40px 60px;display:grid;grid-template-columns:1fr 1fr 400px;gap:18px;align-items:start}
+@media(max-width:1100px){.main{grid-template-columns:1fr;padding:20px 20px 48px}}
+
+/* CARD */
+.card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow-sm)}
+.card-hdr{padding:16px 20px 13px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13px;font-weight:700;color:var(--ink);letter-spacing:.01em;display:flex;align-items:center;gap:6px}
+.card-sub{font-size:11px;color:var(--muted);font-weight:400}
+.card-body{padding:16px 20px}
+
+/* LEG HEADER */
+.leg-tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.04em}
+.l1t{background:var(--blue-l);color:var(--blue-d)}
+.l2t{background:#f0ebff;color:#5b21b6}
+
+/* AIRPORT SELECTOR */
+.route-row{display:grid;grid-template-columns:1fr 28px 1fr;align-items:center;gap:8px;margin-bottom:12px}
+.apt-field{background:var(--bg);border:1.5px solid var(--border2);border-radius:var(--r-sm);overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.apt-field:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.12)}
+.apt-field label{display:block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:7px 11px 0}
+.apt-field select{display:block;width:100%;background:transparent;border:none;outline:none;font-size:13px;font-weight:600;color:var(--ink);padding:3px 11px 7px;font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.arrow-sep{width:28px;height:28px;background:var(--bg);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted2);font-size:12px;flex-shrink:0;border:1px solid var(--border)}
+
+/* FLIGHT TABLE */
+.fl-wrap{overflow-x:auto;border-radius:0 0 var(--r) var(--r)}
+table.ft{width:100%;border-collapse:collapse;font-size:12.5px}
+table.ft thead th{padding:8px 10px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--bg);border-bottom:1px solid var(--border);white-space:nowrap}
+table.ft tbody tr{cursor:pointer;transition:background .12s;border-bottom:1px solid var(--border)}
+table.ft tbody tr:last-child{border-bottom:none}
+table.ft tbody tr:hover{background:rgba(0,113,227,.03)}
+table.ft tbody tr.sel{background:var(--blue-l)}
+table.ft tbody tr.sel td{color:var(--blue-d)}
+table.ft td{padding:9px 10px;vertical-align:middle}
+.fn{font-family:"SF Mono",ui-monospace,monospace;font-size:11.5px;font-weight:600;color:var(--ink)}
+.fn.cs{color:var(--blue)}
+.al-name{font-size:11px;color:var(--muted);white-space:nowrap}
+.cs-tag{display:inline-block;font-size:9px;font-weight:700;background:var(--blue-l);color:var(--blue);padding:1px 5px;border-radius:3px;margin-left:4px;vertical-align:middle}
+.t-time{font-family:"SF Mono",ui-monospace,monospace;font-size:14px;font-weight:600;white-space:nowrap}
+.t-dur{font-size:10.5px;color:var(--muted);white-space:nowrap}
+.trm-badge{display:inline-block;padding:2px 6px;background:var(--bg);border-radius:4px;font-size:10px;font-weight:700;color:var(--ink2);font-family:"SF Mono",ui-monospace,monospace;border:1px solid var(--border2)}
+.price{font-weight:700;color:var(--red-d);font-family:"SF Mono",ui-monospace,monospace}
+.ot-pill{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+.ot-hi{background:var(--green-l);color:var(--green-d)}
+.ot-md{background:var(--orange-l);color:var(--orange-d)}
+.ot-lo{background:var(--red-l);color:var(--red-d)}
+.mu-chip{display:inline-block;font-size:10px;font-family:"SF Mono",ui-monospace,monospace;font-weight:600;padding:1px 5px;border-radius:4px}
+.mu-lo{background:#e8fae8;color:#1a7a2e}
+.mu-md{background:#fff8e7;color:#b86800}
+.mu-hi{background:#fff1f0;color:#b91c14}
+.sel-btn{background:var(--blue);color:#fff;border:none;border-radius:var(--r-xs);padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:background .15s;white-space:nowrap}
+.sel-btn:hover{background:var(--blue-d)}
+.no-fl{text-align:center;padding:32px 16px;color:var(--muted2);font-size:13px}
+
+/* TABS */
+.tab-bar{display:flex;border-bottom:1px solid var(--border);background:var(--surface)}
+.tab-btn{padding:10px 16px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit}
+.tab-btn:hover{color:var(--ink)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+/* TRANSFER BANNER */
+.tx-card{background:linear-gradient(145deg,#1d1d1f 0%,#2c2c2e 100%);border-radius:var(--r);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;border:1px solid rgba(255,255,255,.06);box-shadow:var(--shadow)}
+.tx-t{color:#fff}.tx-t .lbl{font-size:10px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.07em;margin-bottom:4px}
+.tx-t .big{font-family:"SF Mono",ui-monospace,monospace;font-size:34px;font-weight:700;line-height:1;color:#fff}
+.tx-r{text-align:right}.tx-r .lbl{font-size:10px;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.tx-r .val{font-size:14px;font-weight:600;color:#fff;margin-bottom:8px}
+.tx-status{font-size:12px;margin-top:6px}
+.s-ok{color:#34c759}.s-tight{color:#ff9500}.s-danger{color:#ff3b30}
+
+/* INSURANCE PANEL */
+.ins-panel{position:sticky;top:68px}
+.ins-card{background:var(--surface);border-radius:var(--r);border:1px solid var(--border);box-shadow:var(--shadow);overflow:hidden}
+.ins-top{padding:16px 20px 14px;border-bottom:1px solid var(--border);background:linear-gradient(135deg,#f0f4ff 0%,#fff 100%)}
+.ins-title{font-size:14px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:7px;margin-bottom:3px}
+.ins-sub{font-size:11px;color:var(--muted)}
+.sel-flights{padding:14px 20px;border-bottom:1px solid var(--border)}
+.sfr{display:flex;align-items:center;gap:9px;padding:8px 10px;background:var(--bg);border-radius:var(--r-sm);margin-bottom:7px;transition:background .15s}
+.sfr:last-child{margin-bottom:0}
+.sfr-ic{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0}
+.ic1{background:var(--blue);color:#fff}.ic2{background:#5b21b6;color:#fff}
+.sfr-info{flex:1;min-width:0}
+.sfr-fn{font-size:11.5px;font-weight:700;font-family:"SF Mono",ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sfr-rt{font-size:10.5px;color:var(--muted)}
+.sfr-px{font-size:13px;font-weight:700;color:var(--red-d);font-family:"SF Mono",ui-monospace,monospace;white-space:nowrap}
+.empty-sel{text-align:center;padding:22px 16px;color:var(--muted2);font-size:12px}
+.empty-sel .eico{font-size:28px;margin-bottom:7px}
+
+/* SLIDERS */
+.slider-sec{padding:14px 20px;border-bottom:1px solid var(--border)}
+.sl-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.sl-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.sl-track{flex:1}
+input[type=range]{width:100%;height:4px;accent-color:var(--blue);cursor:pointer;border-radius:2px}
+.sl-val{font-family:"SF Mono",ui-monospace,monospace;font-size:16px;font-weight:700;color:var(--ink);min-width:52px;text-align:right}
+.sl-hint{display:flex;justify-content:space-between;font-size:10px;color:var(--muted2);font-family:"SF Mono",ui-monospace,monospace}
+.sl-tip{font-size:10.5px;color:var(--muted2);margin-top:3px;line-height:1.5}
+
+/* PREMIUM OUTPUT */
+.prem-sec{padding:16px 20px}
+.prem-box{border-radius:var(--r-sm);padding:18px;text-align:center;margin-bottom:12px;transition:all .3s}
+.pb-idle{background:var(--bg);color:var(--muted)}
+.pb-ok{background:linear-gradient(145deg,#0a7c3a,#1a9a4a);color:#fff}
+.pb-mid{background:linear-gradient(145deg,#b86800,#d47a00);color:#fff}
+.pb-hi{background:linear-gradient(145deg,#c41230,#e01838);color:#fff}
+.pb-rej{background:linear-gradient(145deg,#3a3a3c,#2c2c2e);color:#fff}
+.prem-lbl{font-size:10px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.pb-idle .prem-lbl{color:var(--muted2)}
+.prem-amt{font-family:"SF Mono",ui-monospace,monospace;font-size:40px;font-weight:700;line-height:1;margin-bottom:4px}
+.prem-note{font-size:11px;color:rgba(255,255,255,.55)}
+.pb-idle .prem-note{color:var(--muted2)}
+.warn-strip{background:var(--orange-l);border-radius:var(--r-xs);padding:8px 10px;font-size:11px;color:var(--orange-d);margin-top:-4px;margin-bottom:12px;line-height:1.5}
+.rej-strip{background:var(--red-l);border-radius:var(--r-xs);padding:8px 10px;font-size:11px;color:var(--red-d);margin-top:-4px;margin-bottom:12px;line-height:1.5}
+
+/* ACTUARIAL DRAWER */
+.act-drawer{border-top:1px solid var(--border)}
+.act-toggle{width:100%;background:none;border:none;padding:11px 20px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:inherit;color:var(--muted);font-size:12px;font-weight:600;transition:background .15s;text-align:left}
+.act-toggle:hover{background:var(--bg)}
+.act-toggle .chevron{font-size:10px;transition:transform .25s;display:inline-block}
+.act-toggle.open .chevron{transform:rotate(180deg)}
+.act-body{display:none;padding:0 20px 16px;animation:slideDown .22s ease}
+.act-body.open{display:block}
+@keyframes slideDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+
+/* MONTH CONTEXT */
+.mctx{background:var(--bg);border-radius:var(--r-xs);padding:10px 12px;margin-bottom:10px}
+.mctx-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:7px}
+.mctx-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:11px}
+.mctx-row .mk{color:var(--muted)}.mctx-row .mv{font-family:"SF Mono",ui-monospace,monospace;font-weight:600;font-size:11px}
+
+/* BREAKDOWN */
+.bkd-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:10px 0 7px}
+.bdr{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border);font-size:11px}
+.bdr:last-child{border-bottom:none}
+.bk{color:var(--muted)}.bv{font-family:"SF Mono",ui-monospace,monospace;font-weight:600;color:var(--ink)}
+.bv.ok{color:var(--green-d)}.bv.w{color:var(--orange-d)}.bv.d{color:var(--red-d)}
+
+/* LOG */
+.log-title{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:10px 0 6px}
+.log{background:#1c1c1e;border-radius:var(--r-xs);padding:10px 12px;font-family:"SF Mono",ui-monospace,monospace;font-size:10px;color:#7dd3fc;max-height:160px;overflow-y:auto;line-height:1.7}
+.log .lw{color:#fbbf24}.log .lo{color:#4ade80}.log .le{color:#f87171}.log .ld{color:rgba(125,211,252,.35)}
+
+/* BUTTONS */
+.btn-clr{background:transparent;border:1px solid var(--border2);border-radius:var(--r-xs);padding:5px 11px;font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);font-family:inherit;transition:all .15s}
+.btn-clr:hover{border-color:var(--red);color:var(--red);background:var(--red-l)}
+
+/* STEP BAR */
+.step-bar{display:flex;align-items:center;background:var(--surface);border-radius:var(--r);padding:12px 20px;border:1px solid var(--border);margin-bottom:18px;box-shadow:var(--shadow-sm)}
+.step-i{display:flex;align-items:center;gap:7px;flex:1}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--bg);color:var(--muted2);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--border2);transition:all .25s;flex-shrink:0}
+.step-num.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.step-num.done{background:var(--green);color:#fff;border-color:var(--green)}
+.step-lbl{font-size:11.5px;color:var(--muted);font-weight:500}
+.step-lbl.active{color:var(--ink)}
+.step-conn{flex:1;height:1.5px;background:var(--border2);margin:0 8px}
+
+/* HOUR SELECTOR INSIDE PANEL */
+.hour-field{background:var(--bg);border:1.5px solid var(--border2);border-radius:var(--r-sm);overflow:hidden;margin-bottom:12px}
+.hour-field label{display:block;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:6px 11px 0}
+.hour-field select{display:block;width:100%;background:transparent;border:none;outline:none;font-size:12.5px;font-weight:600;color:var(--ink);padding:3px 11px 7px;font-family:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+.hour-field:focus-within{border-color:var(--blue)}
+
+/* DISCLAIMER */
+.disclaimer{font-size:10.5px;color:var(--muted2);text-align:center;padding:12px 20px;border-top:1px solid var(--border);line-height:1.6}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo"><div class="ico">✈</div>中转保障</div>
+  <div class="nav-tag">PATENT PENDING · Demo v3</div>
+  <div class="nav-data"><div class="dot"></div>民航局 2024–2025 年度报告</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">✦ 专利保护技术</div>
+    <div class="hero-title">拼接机票，<span>无后顾之忧</span></div>
+    <div class="hero-sub">基于双自由度二元期权精算模型，实时评估您的中转延误风险，秒级赔付。</div>
+    <div class="hero-kpi">
+      <div class="kpi-item"><div class="kpi-val">91.09%</div><div class="kpi-lbl">2025年全国航班正常率</div></div>
+      <div class="kpi-item"><div class="kpi-val warn" id="kpi_month">—</div><div class="kpi-lbl">当月全国正常率</div></div>
+      <div class="kpi-item"><div class="kpi-val">6.33<small style="font-size:16px">min</small></div><div class="kpi-lbl">2025年均值离港延误</div></div>
+      <div class="kpi-item"><div class="kpi-val warn" id="kpi_mu">—</div><div class="kpi-lbl">当月均值离港延误</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="date-strip">
+  <div class="date-inner">
+    <div class="date-label">出行日期</div>
+    <div class="date-pickers">
+      <select class="date-sel" id="selYear"><option value="2025">2025年</option><option value="2026">2026年</option></select>
+      <select class="date-sel" id="selMonth" onchange="onDateChange()">
+        <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option>
+        <option value="4">4月</option><option value="5">5月</option><option value="6">6月</option>
+        <option value="7">7月</option><option value="8">8月</option><option value="9">9月</option>
+        <option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
+      </select>
+      <select class="date-sel" id="selDay" onchange="onDateChange()">
+        <!-- filled by JS -->
+      </select>
+    </div>
+    <div class="date-ctx">
+      <span class="ctx-chip" id="ctxChip">—</span>
+      <div class="ctx-stat" id="ctxStat"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- LEFT: LEG 1 -->
+  <div>
+    <div class="step-bar">
+      <div class="step-i"><div class="step-num active" id="sn1">1</div><span class="step-lbl active" id="sl1">选择第一程</span></div>
+      <div class="step-conn"></div>
+      <div class="step-i"><div class="step-num" id="sn2">2</div><span class="step-lbl" id="sl2">选择第二程</span></div>
+      <div class="step-conn"></div>
+      <div class="step-i"><div class="step-num" id="sn3">3</div><span class="step-lbl" id="sl3">设参数</span></div>
+      <div class="step-conn"></div>
+      <div class="step-i"><div class="step-num" id="sn4">4</div><span class="step-lbl" id="sl4">获报价</span></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-hdr">
+        <div class="card-title"><span class="leg-tag l1t">第一程</span> 出发 → 中转落地</div>
+        <button class="btn-clr" onclick="clearAll()">重选</button>
+      </div>
+      <div class="card-body" style="padding-bottom:12px">
+        <div class="route-row">
+          <div class="apt-field"><label>出发城市</label><select id="dep1" onchange="syncAndLoad(1)"></select></div>
+          <div class="arrow-sep">→</div>
+          <div class="apt-field"><label>中转落地城市</label><select id="arr1" onchange="syncAndLoad(1)"></select></div>
+        </div>
+      </div>
+      <div class="tab-bar" id="tab1bar" style="display:none">
+        <button class="tab-btn active" id="tb1a" onclick="showLegTab(1,'a')">所有航班 <span id="tb1cnt"></span></button>
+        <button class="tab-btn" id="tb1b" onclick="showLegTab(1,'b')">共享航班</button>
+      </div>
+      <div class="fl-wrap" id="tc1a">
+        <table class="ft"><thead><tr>
+          <th>航班号</th><th>航空公司</th><th>起飞</th><th>到达</th><th>历时</th><th>航站楼</th><th>票价</th><th>准点率</th><th>预期延误μ</th><th></th>
+        </tr></thead>
+        <tbody id="fb1"><tr><td colspan="10" class="no-fl">请先选择出发城市和中转城市</td></tr></tbody>
+        </table>
+      </div>
+      <div class="fl-wrap" id="tc1b" style="display:none">
+        <table class="ft"><thead><tr>
+          <th>航班号</th><th>运营方</th><th>起飞</th><th>到达</th><th>历时</th><th>航站楼</th><th>票价</th><th>准点率</th><th>共享说明</th><th></th>
+        </tr></thead>
+        <tbody id="fb1cs"><tr><td colspan="10" class="no-fl">暂无共享航班数据</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TRANSFER BANNER -->
+    <div id="txWrap" style="display:none;margin-bottom:14px">
+      <div class="tx-card">
+        <div class="tx-t">
+          <div class="lbl">计划衔接窗口 T</div>
+          <div class="big" id="txTime">— min</div>
+          <div class="tx-status" id="txStatus"></div>
+        </div>
+        <div class="tx-r">
+          <div class="lbl">第一程落地</div>
+          <div class="val" id="txAp1">—</div>
+          <div class="lbl">第二程起飞</div>
+          <div class="val" id="txAp2">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MIDDLE: LEG 2 -->
+  <div>
+    <div style="height:72px;margin-bottom:18px"></div><!-- step bar spacer -->
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-hdr">
+        <div class="card-title"><span class="leg-tag l2t">第二程</span> 中转出发 → 目的地</div>
+      </div>
+      <div class="card-body" style="padding-bottom:12px">
+        <div class="route-row">
+          <div class="apt-field"><label>中转出发城市</label><select id="dep2" onchange="loadFlights(2)"></select></div>
+          <div class="arrow-sep">→</div>
+          <div class="apt-field"><label>目的城市</label><select id="arr2" onchange="loadFlights(2)"></select></div>
+        </div>
+      </div>
+      <div class="tab-bar" id="tab2bar" style="display:none">
+        <button class="tab-btn active" id="tb2a" onclick="showLegTab(2,'a')">所有航班 <span id="tb2cnt"></span></button>
+        <button class="tab-btn" id="tb2b" onclick="showLegTab(2,'b')">共享航班</button>
+      </div>
+      <div class="fl-wrap" id="tc2a">
+        <table class="ft"><thead><tr>
+          <th>航班号</th><th>航空公司</th><th>起飞</th><th>到达</th><th>历时</th><th>航站楼</th><th>票价</th><th>准点率</th><th>预期延误μ</th><th></th>
+        </tr></thead>
+        <tbody id="fb2"><tr><td colspan="10" class="no-fl">请先选择中转城市和目的城市</td></tr></tbody>
+        </table>
+      </div>
+      <div class="fl-wrap" id="tc2b" style="display:none">
+        <table class="ft"><thead><tr>
+          <th>航班号</th><th>运营方</th><th>起飞</th><th>到达</th><th>历时</th><th>航站楼</th><th>票价</th><th>准点率</th><th>共享说明</th><th></th>
+        </tr></thead>
+        <tbody id="fb2cs"><tr><td colspan="10" class="no-fl">暂无共享航班数据</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: INSURANCE -->
+  <div class="ins-panel">
+    <div class="ins-card">
+      <div class="ins-top">
+        <div class="ins-title">🛡 中转衔接保障</div>
+        <div class="ins-sub">专利精算引擎 · 实时定价 · 秒级赔付</div>
+      </div>
+
+      <!-- Selected Flights -->
+      <div class="sel-flights">
+        <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:8px">已选航班</div>
+        <div id="selSum"><div class="empty-sel"><div class="eico">✈️</div><div>请在左侧选择两程航班</div></div></div>
+      </div>
+
+      <!-- Time Slot -->
+      <div class="slider-sec">
+        <div class="hour-field">
+          <label>第一程起飞时段</label>
+          <select id="selHour" onchange="onHourChange()">
+            <option value="6">06:00–07:00　准点率 97.84%（全天最优）</option>
+            <option value="7">07:00–08:00　准点率 96.82%</option>
+            <option value="8">08:00–09:00　准点率 94.78%</option>
+            <option value="9">09:00–11:00　准点率 93.50%</option>
+            <option value="11">11:00–13:00　准点率 92.20%</option>
+            <option value="13">13:00–15:00　准点率 91.50%</option>
+            <option value="15" selected>15:00–18:00　准点率 90.10%</option>
+            <option value="18">18:00–20:00　准点率 89.30%</option>
+            <option value="20">20:00–23:00　准点率 88.70%</option>
+            <option value="23">23:00以后　　准点率 86.72%（全天最低）</option>
+          </select>
+        </div>
+
+        <!-- K Slider -->
+        <div class="sl-label">安全衔接余量 K（分钟）</div>
+        <div class="sl-row">
+          <div class="sl-track"><input type="range" id="slK" min="10" max="200" value="60" step="5" oninput="updateK(this.value)"><div class="sl-hint"><span>10</span><span>200</span></div></div>
+          <div class="sl-val" id="vK">60</div>
+        </div>
+        <div class="sl-tip" id="wTip">物理刚性通勤时间 W：选择航班后自动显示</div>
+      </div>
+
+      <!-- V Slider -->
+      <div class="slider-sec">
+        <div class="sl-label">期望赔付保额 V（元）</div>
+        <div class="sl-row">
+          <div class="sl-track"><input type="range" id="slV" min="100" max="8000" value="800" step="100" oninput="updateV(this.value)"><div class="sl-hint"><span>¥100</span><span>¥8,000</span></div></div>
+          <div class="sl-val" id="vV">¥800</div>
+        </div>
+        <div class="sl-tip" id="vmTip">风控上限 Vmax = 2 × 后段票价</div>
+      </div>
+
+      <!-- Premium Result -->
+      <div class="prem-sec">
+        <div id="premBox">
+          <div class="prem-box pb-idle">
+            <div class="prem-lbl">应缴保费</div>
+            <div class="prem-amt" style="font-size:24px;color:var(--muted2)">—</div>
+            <div class="prem-note">选择两程航班后开始精算</div>
+          </div>
+        </div>
+        <div id="extraStrip"></div>
+      </div>
+
+      <!-- Actuarial Drawer -->
+      <div class="act-drawer">
+        <button class="act-toggle" id="actToggle" onclick="toggleActuarial()">
+          <span>📐 精算过程详情</span>
+          <span class="chevron">▼</span>
+        </button>
+        <div class="act-body" id="actBody">
+          <div class="mctx-title">当月运行环境</div>
+          <div class="mctx" id="mctxBox"></div>
+          <div class="bkd-title">精算参数</div>
+          <div id="bkdRows"></div>
+          <div class="log-title">计算日志</div>
+          <div class="log" id="logBox"></div>
+        </div>
+      </div>
+
+      <div class="disclaimer">数据来源：民航局2024-2025年度报告 · 本演示仅供路演 · 实际产品须持保险经营许可证</div>
+    </div>
+  </div>
+</div>
+<script>
+// ════════════════════════════════════════════════════════
+// MONTHLY DATA — CAAC 2024-2025 Annual Reports
+// ════════════════════════════════════════════════════════
+const MONTHLY_ONTIME=[0.940,0.950,0.942,0.8987,0.904,0.8725,0.8343,0.8462,0.912,0.9496,0.9535,0.9647];
+const MONTHLY_MU=[3.5,2.8,3.2,7.4,8.5,9.75,11.84,11.86,6.5,4.5,3.2,2.18];
+const MONTHLY_SIG_RATIO=[1.7,1.6,1.7,1.85,1.85,1.9,2.0,2.0,1.8,1.75,1.7,1.6];
+const MONTHLY_WEATHER=[0.10,0.12,0.22,0.42,0.55,0.72,0.78,0.80,0.52,0.28,0.12,0.08];
+const MONTHLY_FLOW=[0.38,0.35,0.42,0.55,0.58,0.72,0.82,0.80,0.62,0.50,0.38,0.32];
+const MONTH_SEASON=['winter','winter','spring','spring','rainy','rainy','summer','summer','autumn','autumn','winter','winter'];
+const MONTH_CN=['冬季','冬季','春季','春季','雷雨季','雷雨季','暑运','暑运','秋季','秋季','冬季','冬季'];
+const MONTH_RISK=['低','低','低','中','中高','高','极高','极高','中低','低','低','极低'];
+const MONTH_WARN=[
+  '1月：冬季低温，冰雪对北方机场偶有影响，整体平稳',
+  '2月：春节黄金周出行峰值，客流激增，北方局地冻雨可能',
+  '3月：天气趋暖，历年正常率最高月份之一，强烈推荐出行',
+  '4月：华东中南强对流活跃期开始，延误风险较1-3月上升',
+  '5月：强对流持续增多，雷暴对华南干线影响显著，保费适度上浮',
+  '6月：传统雷雨季全面进入，南方航线延误骤增，高风险',
+  '7月：全年正常率最低（83.43%），暑运+雷雨双压，极高风险',
+  '8月：暑运与台风并发期，正常率84.62%，仍属极高风险月',
+  '9月：天气趋稳，黄金周客流集中，整体改善明显',
+  '10月：正常率94.96%，秋高气爽，全年最优出行季',
+  '11月：正常率95.35%，冬季运量回落，运行压力小',
+  '12月：全年最高正常率96.47%，干燥少雷暴，延误最少',
+];
+
+const HOURLY_ONTIME={6:0.9784,7:0.9682,8:0.9478,9:0.935,10:0.928,11:0.922,12:0.918,13:0.915,14:0.912,15:0.9050,16:0.9000,17:0.8960,18:0.8936,19:0.8920,20:0.8910,21:0.8896,22:0.8880,23:0.8672,0:0.8672,1:0.870,3:0.8720,4:0.8724,5:0.930};
+
+// ════════════════════════════════════════════════════════
+// AIRPORTS — with correct terminal assignments per user doc
+// ════════════════════════════════════════════════════════
+const AIRPORTS={
+  PEK:{n:"北京首都",city:"北京",code:"PEK",T:["T2","T3"],ot25:0.914,mu:10.2,sig:18.4,intl:true,tier:1},
+  PKX:{n:"北京大兴",city:"北京",code:"PKX",T:["T1"],ot25:0.949,mu:6.1,sig:12.8,intl:false,tier:1},
+  PVG:{n:"上海浦东",city:"上海",code:"PVG",T:["T1","T2"],ot25:0.908,mu:11.8,sig:22.1,intl:true,tier:1},
+  SHA:{n:"上海虹桥",city:"上海",code:"SHA",T:["T1","T2"],ot25:0.921,mu:8.4,sig:15.6,intl:false,tier:1},
+  TFU:{n:"成都天府",city:"成都",code:"TFU",T:["T1","T2"],ot25:0.918,mu:9.3,sig:16.9,intl:true,tier:1},
+  CTU:{n:"成都双流",city:"成都",code:"CTU",T:["T1","T2"],ot25:0.912,mu:10.1,sig:18.2,intl:false,tier:2},
+  CAN:{n:"广州白云",city:"广州",code:"CAN",T:["T1","T2"],ot25:0.868,mu:14.6,sig:26.3,intl:true,tier:1},
+  WUH:{n:"武汉天河",city:"武汉",code:"WUH",T:["T3"],ot25:0.934,mu:7.8,sig:14.1,intl:false,tier:2},
+  SZX:{n:"深圳宝安",city:"深圳",code:"SZX",T:["T3"],ot25:0.836,mu:18.9,sig:31.4,intl:false,tier:1},
+  NKG:{n:"南京禄口",city:"南京",code:"NKG",T:["T1","T2"],ot25:0.921,mu:9.0,sig:16.5,intl:false,tier:2},
+  HGH:{n:"杭州萧山",city:"杭州",code:"HGH",T:["T1","T2","T4"],ot25:0.899,mu:12.3,sig:21.8,intl:false,tier:2},
+  LXA:{n:"拉萨贡嘎",city:"拉萨",code:"LXA",T:["T3"],ot25:0.893,mu:13.1,sig:19.7,intl:false,tier:4},
+  SYX:{n:"三亚凤凰",city:"三亚",code:"SYX",T:["T1","T2"],ot25:0.913,mu:9.8,sig:17.3,intl:false,tier:3},
+  XMN:{n:"厦门高崎",city:"厦门",code:"XMN",T:["T3","T4"],ot25:0.902,mu:11.2,sig:19.6,intl:true,tier:2},
+  KMG:{n:"昆明长水",city:"昆明",code:"KMG",T:["T1"],ot25:0.910,mu:10.6,sig:18.8,intl:true,tier:2},
+  XIY:{n:"西安咸阳",city:"西安",code:"XIY",T:["T2","T3"],ot25:0.912,mu:10.4,sig:18.5,intl:false,tier:2},
+  NRT:{n:"东京成田",city:"东京",code:"NRT",T:["T1","T2","T3"],ot25:0.924,mu:8.2,sig:15.1,intl:true,tier:1},
+  ICN:{n:"首尔仁川",city:"首尔",code:"ICN",T:["T1","T2"],ot25:0.929,mu:7.6,sig:13.8,intl:true,tier:1},
+  HKG:{n:"香港国际",city:"香港",code:"HKG",T:["T1"],ot25:0.925,mu:8.5,sig:15.5,intl:true,tier:1},
+  TPE:{n:"台北桃园",city:"台北",code:"TPE",T:["T1","T2"],ot25:0.921,mu:9.0,sig:16.2,intl:true,tier:2},
+  KIY:{n:"贵阳龙洞堡",city:"贵阳",code:"KIY",T:["T2","T3"],ot25:0.908,mu:11.5,sig:19.8,intl:false,tier:3},
+  DYG:{n:"张家界荷花",city:"张家界",code:"DYG",T:["T2"],ot25:0.911,mu:10.8,sig:18.5,intl:false,tier:4},
+  LZY:{n:"林芝米林",city:"林芝",code:"LZY",T:["T1"],ot25:0.885,mu:14.2,sig:22.8,intl:false,tier:4},
+  URC:{n:"乌鲁木齐天山",city:"乌鲁木齐",code:"URC",T:["T2","T3","T4"],ot25:0.914,mu:10.0,sig:17.2,intl:false,tier:3},
+  KHG:{n:"喀什徕宁",city:"喀什",code:"KHG",T:["T1"],ot25:0.912,mu:10.5,sig:18.0,intl:false,tier:4},
+  NNG:{n:"南宁吴圩",city:"南宁",code:"NNG",T:["T2"],ot25:0.906,mu:11.8,sig:20.2,intl:false,tier:3},
+  LHW:{n:"兰州中川",city:"兰州",code:"LHW",T:["T1","T2"],ot25:0.915,mu:10.1,sig:17.5,intl:false,tier:3},
+  FOC:{n:"福州长乐",city:"福州",code:"FOC",T:["T1"],ot25:0.910,mu:11.0,sig:19.0,intl:false,tier:3},
+  NGB:{n:"宁波栎社",city:"宁波",code:"NGB",T:["T2"],ot25:0.912,mu:10.5,sig:18.2,intl:false,tier:3},
+  HFE:{n:"合肥新桥",city:"合肥",code:"HFE",T:["T1"],ot25:0.915,mu:10.2,sig:17.8,intl:false,tier:3},
+  CGO:{n:"郑州新郑",city:"郑州",code:"CGO",T:["T2"],ot25:0.910,mu:11.3,sig:19.5,intl:false,tier:3},
+  HAK:{n:"海口美兰",city:"海口",code:"HAK",T:["T1","T2"],ot25:0.916,mu:9.8,sig:17.0,intl:false,tier:3},
+  HRB:{n:"哈尔滨太平",city:"哈尔滨",code:"HRB",T:["T1","T2"],ot25:0.950,mu:6.0,sig:12.5,intl:false,tier:3},
+  DLC:{n:"大连周水子",city:"大连",code:"DLC",T:["T1"],ot25:0.936,mu:7.5,sig:13.8,intl:false,tier:3},
+  TAO:{n:"青岛胶东",city:"青岛",code:"TAO",T:["T1"],ot25:0.926,mu:8.8,sig:15.8,intl:false,tier:3},
+  TNA:{n:"济南遥墙",city:"济南",code:"TNA",T:["T1"],ot25:0.915,mu:10.2,sig:17.8,intl:false,tier:3},
+  WEH:{n:"威海大水泊",city:"威海",code:"WEH",T:["T1"],ot25:0.920,mu:9.5,sig:16.5,intl:false,tier:4},
+  TYN:{n:"太原武宿",city:"太原",code:"TYN",T:["T1","T2"],ot25:0.918,mu:9.8,sig:17.0,intl:false,tier:3},
+  HET:{n:"呼和浩特白塔",city:"呼和浩特",code:"HET",T:["T1"],ot25:0.922,mu:9.2,sig:16.0,intl:false,tier:3},
+  BKK:{n:"曼谷素万那普",city:"曼谷",code:"BKK",T:["T1"],ot25:0.918,mu:9.5,sig:16.8,intl:true,tier:2},
+  DMK:{n:"曼谷廊曼",city:"曼谷",code:"DMK",T:["T1","T2"],ot25:0.912,mu:10.2,sig:17.5,intl:true,tier:3},
+};
+
+// ════════════════════════════════════════════════════════
+// TERMINAL ASSIGNMENT — based on real airline-terminal rules
+// ════════════════════════════════════════════════════════
+// Returns correct terminal for each airline at each airport
+function getTerminal(airportCode, al){
+  switch(airportCode){
+    case "PEK": // T3=CA/SC/ZH/3U/星空 T2=MU/KE/HU/天合
+      return ["CA","SC","ZH","3U","NH","UA","LH","SQ"].includes(al)?"T3":"T2";
+    case "PKX": return "T1";
+    case "PVG": // T1=MU/FM/KE/DL T2=CA/CZ/HO/9C/NH/CX/JL
+      return ["MU","FM","KE","DL","AF"].includes(al)?"T1":"T2";
+    case "SHA": // T1=intl(NH/JL/KE/OZ) T2=国内
+      return ["NH","JL","KE","OZ","CX"].includes(al)?"T1":"T2";
+    case "TFU": // T1=intl T2=国内
+      return ["NH","JL","KE","OZ","CX","TG","BR","CI"].includes(al)?"T1":"T2";
+    case "CTU": return ["NH","JL","KE","OZ","CX","TG"].includes(al)?"T1":"T2";
+    case "CAN": // T1=CA/ZH/HU/MU T2=CZ/MF/KE/AF
+      return ["CZ","MF","KE","AF","KL","VN","RB"].includes(al)?"T2":"T1";
+    case "WUH": return "T3";
+    case "SZX": return "T3";
+    case "NKG": // T2=MU/FM+intl; T1=others
+      return ["MU","FM","NH","JL","KE","OZ","CX"].includes(al)?"T2":"T1";
+    case "HGH": // T4=MU/CZ/MF/HO/9C/GJ T2=intl T1&T3=CA/ZH/SC/3U
+      if(["NH","JL","KE","OZ","CX","TG"].includes(al)) return "T2";
+      if(["MU","CZ","MF","HO","9C","GJ","FM"].includes(al)) return "T4";
+      return "T1";
+    case "XIY": // T3=CA/MU/CZ/ZH/MF/3U+intl T2=HU/GS
+      return ["HU","GS","9C"].includes(al)?"T2":"T3";
+    case "KMG": return "T1";
+    case "XMN": // T3=CZ/MF+intl T4=CA/MU/HU/SC/ZH/3U/9C
+      return ["CZ","MF","KE","JL","NH","OZ"].includes(al)?"T3":"T4";
+    case "URC": // T2=HG/GS T3=CZ/MF T4=CA/MU/HU/ZH/SC/3U
+      if(["HG","GS"].includes(al)) return "T2";
+      if(["CZ","MF"].includes(al)) return "T3";
+      return "T4";
+    case "LHW": return ["NH","JL","KE","OZ","CX"].includes(al)?"T1":"T2";
+    case "NRT": // T1=Star+SkyTeam T2=Oneworld T3=LCC
+      if(["9C","MM","GK","ZG","VJ","SL"].includes(al)) return "T3";
+      if(["JL","AA","BA","CX","QF","IB"].includes(al)) return "T2";
+      return "T1"; // CA/NH/MU/KE/UA/LH → T1
+    case "ICN": // T1=OZ+non-SkyTeam T2=KE/DL/AF/KL
+      return ["KE","DL","AF","KL","CI","MF"].includes(al)?"T2":"T1";
+    case "HKG": return ["HX","UO","LD"].includes(al)?"T2":"T1";
+    case "TPE": // T2=BR/NH/CA/MU/CZ T1=CI(선)/TG/VX/LCC
+      return ["BR","NH","CA","MU","CZ","SQ"].includes(al)?"T2":"T1";
+    case "BKK": return "T1";
+    case "DMK": return ["FD","DD","SL","NOK"].includes(al)?"T1":"T2";
+    case "HAK": return ["HU","GS","PN"].includes(al)?"T1":"T2";
+    case "SYX": return ["HU","GS","PN","9H"].includes(al)?"T1":"T2";
+    case "LXA": return "T3";
+    case "DYG": return "T2";
+    case "HRB": return ["NH","JL","KE","OZ","CX"].includes(al)?"T1":"T2";
+    case "KIY": return ["CZ","MF","RC"].includes(al)?"T2":"T3";
+    case "CGO": return "T2";
+    case "NNG": return "T2";
+    case "TYN": return ["MU","FM"].includes(al)?"T1":"T2";
+    default: return AIRPORTS[airportCode]?.T[0]||"T1";
+  }
+}
+
+// ════════════════════════════════════════════════════════
+// AIRLINES
+// ════════════════════════════════════════════════════════
+const AIRLINES={
+  CA:{n:"中国国航",ot:0.9149,alliance:"星空联盟"},
+  MU:{n:"中国东航",ot:0.9193,alliance:"天合联盟"},
+  CZ:{n:"中国南航",ot:0.9077,alliance:"天合联盟"},
+  HU:{n:"海南航空",ot:0.9198,alliance:"独立"},
+  ZH:{n:"深圳航空",ot:0.8981,alliance:"星空联盟(关联)"},
+  SC:{n:"山东航空",ot:0.9251,alliance:"星空联盟(关联)"},
+  FM:{n:"上海航空",ot:0.9141,alliance:"天合联盟"},
+  HO:{n:"吉祥航空",ot:0.9200,alliance:"独立"},
+  "9C":{n:"春秋航空",ot:0.9274,alliance:"独立"},
+  "3U":{n:"四川航空",ot:0.9183,alliance:"独立"},
+  MF:{n:"厦门航空",ot:0.9119,alliance:"天合联盟"},
+  GS:{n:"天津航空",ot:0.9101,alliance:"独立"},
+  EU:{n:"成都航空",ot:0.9183,alliance:"独立"},
+  GJ:{n:"长龙航空",ot:0.9150,alliance:"独立"},
+  PN:{n:"中原航空",ot:0.9080,alliance:"独立"},
+  HG:{n:"华夏航空",ot:0.9050,alliance:"独立"},
+  JL:{n:"日本航空",ot:0.924,alliance:"寰宇一家"},
+  NH:{n:"全日空",ot:0.929,alliance:"星空联盟"},
+  KE:{n:"大韩航空",ot:0.931,alliance:"天合联盟"},
+  OZ:{n:"韩亚航空",ot:0.928,alliance:"星空联盟"},
+  CX:{n:"国泰航空",ot:0.926,alliance:"寰宇一家"},
+  BR:{n:"长荣航空",ot:0.922,alliance:"星空联盟"},
+  CI:{n:"中华航空",ot:0.918,alliance:"天合联盟"},
+  TG:{n:"泰国国际",ot:0.916,alliance:"星空联盟"},
+  FD:{n:"泰狮航空",ot:0.910,alliance:"独立"},
+  DD:{n:"暹罗航空",ot:0.908,alliance:"独立"},
+};
+
+// ════════════════════════════════════════════════════════
+// CODESHARE DATABASE
+// ════════════════════════════════════════════════════════
+// Format: {ticketing: IATA, operating: IATA, note: str}
+const CODESHARES = {
+  "CA-NH": {note:"国航/全日空 星空联盟互享里程"},
+  "MU-KE": {note:"东航/大韩 天合联盟紧密合作"},
+  "MU-DL": {note:"东航/达美 天合联盟"},
+  "MU-AF": {note:"东航/法航 天合联盟"},
+  "CZ-KE": {note:"南航/大韩 天合联盟"},
+  "CZ-AF": {note:"南航/法航 天合联盟"},
+  "CZ-KL": {note:"南航/荷航 天合联盟"},
+  "CA-UA": {note:"国航/美联航 星空联盟"},
+  "CA-LH": {note:"国航/汉莎 星空联盟"},
+  "CA-OZ": {note:"国航/韩亚 星空联盟"},
+  "JL-AA": {note:"日航/美航 寰宇一家"},
+  "JL-BA": {note:"日航/英航 寰宇一家"},
+  "JL-CX": {note:"日航/国泰 寰宇一家"},
+  "NH-UA": {note:"全日空/美联航 星空联盟"},
+  "NH-CA": {note:"全日空/国航 星空联盟"},
+  "MF-KE": {note:"厦航/大韩 天合联盟伙伴"},
+  "SC-NH": {note:"山航/全日空 部分航线代码共享"},
+  "ZH-CA": {note:"深航/国航 关联集团共享"},
+  "HU-BA": {note:"海航/英航 部分航线合作"},
+};
+function getCodeshares(al1, al2){
+  const k1=al1+"-"+al2, k2=al2+"-"+al1;
+  return CODESHARES[k1]||CODESHARES[k2]||null;
+}
+// Generate codeshare flights for a route
+function genCodeshareFlights(mainFlights, dep, arr){
+  const cs=[];
+  const alPairs=[
+    ["CA","NH"],["MU","KE"],["CZ","KE"],["MF","KE"],["CA","OZ"],["CA","UA"],["JL","CX"]
+  ];
+  for(const [al1,al2] of alPairs){
+    const shared=getCodeshares(al1,al2);
+    if(!shared) continue;
+    const srcFlights=mainFlights.filter(f=>f.al===al1||f.al===al2);
+    srcFlights.slice(0,2).forEach(f=>{
+      const ticketing=f.al===al1?al2:al1;
+      const tickAl=AIRLINES[ticketing]||AIRLINES["CA"];
+      const fn=ticketing+String(Math.floor(4000+Math.random()*3000)).slice(0,4);
+      cs.push({...f,id:fn+"_cs",fn,al:ticketing,aln:tickAl.n,
+        isCS:true,operatedBy:f.al,operatedName:f.aln,
+        csNote:shared.note,
+        dT:getTerminal(dep,ticketing),aT:getTerminal(arr,ticketing)
+      });
+    });
+  }
+  return cs.slice(0,6);
+}
+
+// ════════════════════════════════════════════════════════
+// W VALUES
+// ════════════════════════════════════════════════════════
+const WV_FULL={
+  "PEK-PEK":60,"PKX-PKX":45,"PVG-PVG":80,"SHA-SHA":45,"TFU-TFU":55,"CTU-CTU":50,
+  "CAN-CAN":65,"WUH-WUH":45,"SZX-SZX":50,"NKG-NKG":50,"HGH-HGH":55,"LXA-LXA":60,
+  "SYX-SYX":45,"XMN-XMN":50,"KMG-KMG":55,"XIY-XIY":60,"NRT-NRT":80,"ICN-ICN":65,
+  "HKG-HKG":70,"TPE-TPE":65,"KIY-KIY":50,"DYG-DYG":45,"LZY-LZY":45,"URC-URC":55,
+  "KHG-KHG":45,"NNG-NNG":50,"LHW-LHW":45,"FOC-FOC":50,"NGB-NGB":50,"HFE-HFE":50,
+  "CGO-CGO":55,"HAK-HAK":50,"HRB-HRB":55,"DLC-DLC":50,"TAO-TAO":50,"TNA-TNA":50,
+  "WEH-WEH":45,"TYN-TYN":50,"HET-HET":50,"BKK-BKK":75,"DMK-DMK":60,
+  "PEK-PKX":90,"PKX-PEK":90,
+  "PVG-SHA":80,"SHA-PVG":80,
+  "CTU-TFU":65,"TFU-CTU":65,
+  "BKK-DMK":120,"DMK-BKK":120,
+};
+function getW(arr,dep){
+  const k=arr+"-"+dep;
+  if(WV_FULL[k]) return WV_FULL[k];
+  if(arr===dep) return AIRPORTS[arr]?.intl?80:55;
+  return 90;
+}
+
+// ════════════════════════════════════════════════════════
+// PER-ROUTE HISTORICAL PUNCTUALITY
+// ════════════════════════════════════════════════════════
+const RO={
+  // 2025报告：主要繁忙航线精确正常率
+  "SHA-PEK":0.9595,"PEK-SHA":0.9545,
+  "CTU-PEK":0.9535,"PEK-CTU":0.9457,
+  "HGH-PEK":0.9232,"PEK-HGH":0.8959,
+  "CAN-TFU":0.9117,"TFU-CAN":0.9080,
+  "SHA-SZX":0.7771,"SZX-SHA":0.8361,
+  "PVG-SZX":0.8439,"SZX-PVG":0.8361,
+  "CTU-SZX":0.8833,"SZX-CTU":0.8232,
+  "PEK-SZX":0.8243,"SZX-PEK":0.8724,
+  "CAN-HGH":0.8145,"HGH-CAN":0.8173,
+  "CAN-SHA":0.8094,"SHA-CAN":0.8179,
+  "SZX-HGH":0.7546,"HGH-SZX":0.7771,
+  "CAN-WUH":0.9050,"WUH-CAN":0.9020,
+  "CAN-TFU":0.9117,"TFU-CAN":0.9080,
+  // 北京系
+  "PEK-CAN":0.8950,"CAN-PEK":0.8920,
+  "PKX-CAN":0.9200,"CAN-PKX":0.9150,
+  "PKX-PVG":0.9300,"PVG-PKX":0.9250,
+  "PKX-SHA":0.9320,"SHA-PKX":0.9290,
+  "PKX-TFU":0.9400,"TFU-PKX":0.9380,
+  "PEK-KMG":0.8950,"KMG-PEK":0.8920,
+  "PEK-XIY":0.9020,"XIY-PEK":0.8990,
+  "PEK-WUH":0.9100,"WUH-PEK":0.9070,
+  "PEK-XMN":0.9000,"XMN-PEK":0.8970,
+  "PEK-NKG":0.9100,"NKG-PEK":0.9070,
+  "PEK-SYX":0.8900,"SYX-PEK":0.8870,
+  "PEK-LXA":0.8880,"LXA-PEK":0.8850,
+  "PKX-LXA":0.8950,"LXA-PKX":0.8920,
+  "PEK-HRB":0.9310,"HRB-PEK":0.9280,
+  "PEK-DLC":0.9350,"DLC-PEK":0.9320,
+  "PEK-TAO":0.9280,"TAO-PEK":0.9250,
+  "PEK-TNA":0.9260,"TNA-PEK":0.9230,
+  "PEK-TYN":0.9200,"TYN-PEK":0.9170,
+  "PEK-HET":0.9220,"HET-PEK":0.9190,
+  "PEK-URC":0.9100,"URC-PEK":0.9070,
+  "PEK-CGO":0.9150,"CGO-PEK":0.9120,
+  // 上海系
+  "PVG-CAN":0.8750,"CAN-PVG":0.8720,
+  "PVG-KMG":0.8880,"KMG-PVG":0.8850,
+  "PVG-XIY":0.8960,"XIY-PVG":0.8940,
+  "PVG-WUH":0.9100,"WUH-PVG":0.9080,
+  "SHA-CAN":0.8094,"CAN-SHA":0.8179,
+  "SHA-WUH":0.9180,"WUH-SHA":0.9160,
+  "SHA-NKG":0.9150,"NKG-SHA":0.9130,
+  "SHA-XMN":0.9020,"XMN-SHA":0.9000,
+  "SHA-KMG":0.8960,"KMG-SHA":0.8940,
+  "SHA-XIY":0.8990,"XIY-SHA":0.8970,
+  "SHA-SYX":0.9000,"SYX-SHA":0.8980,
+  "PVG-SYX":0.8990,"SYX-PVG":0.8970,
+  "PVG-XMN":0.9030,"XMN-PVG":0.9010,
+  "PVG-NKG":0.9120,"NKG-PVG":0.9100,
+  "PVG-HGH":0.9150,"HGH-PVG":0.9120,
+  "SHA-NGB":0.9180,"NGB-SHA":0.9150,
+  "SHA-FOC":0.9060,"FOC-SHA":0.9030,
+  "SHA-CGO":0.9080,"CGO-SHA":0.9050,
+  "SHA-NNG":0.8950,"NNG-SHA":0.8930,
+  "SHA-HAK":0.8990,"HAK-SHA":0.8960,
+  "PVG-HRB":0.9200,"HRB-PVG":0.9170,
+  "PVG-DLC":0.9230,"DLC-PVG":0.9200,
+  "PVG-TAO":0.9150,"TAO-PVG":0.9120,
+  "PVG-TNA":0.9130,"TNA-PVG":0.9100,
+  "PVG-FOC":0.9070,"FOC-PVG":0.9040,
+  "PVG-NGB":0.9160,"NGB-PVG":0.9130,
+  "PVG-HFE":0.9200,"HFE-PVG":0.9170,
+  "PVG-CGO":0.9060,"CGO-PVG":0.9030,
+  "PVG-NNG":0.8960,"NNG-PVG":0.8940,
+  "PVG-HAK":0.8990,"HAK-PVG":0.8960,
+  "SHA-DYG":0.8950,"DYG-SHA":0.8920,
+  // 广州系
+  "CAN-SZX":0.8800,"SZX-CAN":0.8750,
+  "CAN-KMG":0.8920,"KMG-CAN":0.8890,
+  "CAN-XMN":0.9010,"XMN-CAN":0.8990,
+  "CAN-NKG":0.8980,"NKG-CAN":0.8950,
+  "CAN-SYX":0.9050,"SYX-CAN":0.9020,
+  "CAN-XIY":0.8960,"XIY-CAN":0.8930,
+  "CAN-LXA":0.8900,"LXA-CAN":0.8870,
+  "CAN-NGB":0.9060,"NGB-CAN":0.9030,
+  "CAN-HFE":0.9000,"HFE-CAN":0.8970,
+  "CAN-LHW":0.9020,"LHW-CAN":0.8990,
+  "CAN-FOC":0.9010,"FOC-CAN":0.8980,
+  "CAN-DYG":0.9000,"DYG-CAN":0.8970,
+  "CAN-NNG":0.9010,"NNG-CAN":0.8990,
+  "CAN-HAK":0.9050,"HAK-CAN":0.9020,
+  "CAN-HRB":0.9050,"HRB-CAN":0.9020,
+  "CAN-DLC":0.9100,"DLC-CAN":0.9070,
+  "CAN-TAO":0.9050,"TAO-CAN":0.9020,
+  "CAN-CGO":0.8990,"CGO-CAN":0.8960,
+  "CAN-KIY":0.8980,"KIY-CAN":0.8950,
+  // 成都系
+  "CTU-SYX":0.9050,"SYX-CTU":0.9020,
+  "CTU-KMG":0.9040,"KMG-CTU":0.9010,
+  "CTU-WUH":0.9080,"WUH-CTU":0.9050,
+  "CTU-NKG":0.9030,"NKG-CTU":0.9000,
+  "CTU-XMN":0.9020,"XMN-CTU":0.8990,
+  "CTU-HGH":0.8990,"HGH-CTU":0.8960,
+  "CTU-XIY":0.9100,"XIY-CTU":0.9070,
+  "CTU-LXA":0.8900,"LXA-CTU":0.8870,
+  "CTU-NNG":0.9000,"NNG-CTU":0.8980,
+  "CTU-LZY":0.8870,"LZY-CTU":0.8840,
+  "CTU-URC":0.9050,"URC-CTU":0.9020,
+  "TFU-PVG":0.9030,"PVG-TFU":0.9000,
+  "TFU-SHA":0.9080,"SHA-TFU":0.9050,
+  "TFU-KMG":0.9060,"KMG-TFU":0.9030,
+  "TFU-SZX":0.8880,"SZX-TFU":0.8920,
+  "TFU-SYX":0.9040,"SYX-TFU":0.9010,
+  "TFU-LXA":0.8910,"LXA-TFU":0.8880,
+  "TFU-LZY":0.8870,"LZY-TFU":0.8840,
+  // 深圳系
+  "SZX-KMG":0.8890,"KMG-SZX":0.8860,
+  "SZX-XIY":0.8900,"XIY-SZX":0.8870,
+  "SZX-WUH":0.9010,"WUH-SZX":0.8980,
+  "SZX-NKG":0.8940,"NKG-SZX":0.8910,
+  "SZX-XMN":0.8880,"XMN-SZX":0.8850,
+  "SZX-SYX":0.8950,"SYX-SZX":0.8920,
+  "SZX-NNG":0.8980,"NNG-SZX":0.8960,
+  "SZX-HAK":0.9000,"HAK-SZX":0.8970,
+  "SZX-CGO":0.8960,"CGO-SZX":0.8930,
+  "SZX-NGB":0.9000,"NGB-SZX":0.8970,
+  "SZX-FOC":0.8900,"FOC-SZX":0.8870,
+  "SZX-HFE":0.8950,"HFE-SZX":0.8920,
+  "SZX-DYG":0.8980,"DYG-SZX":0.8950,
+  "SZX-KIY":0.8950,"KIY-SZX":0.8920,
+  "SZX-HRB":0.9050,"HRB-SZX":0.9020,
+  "SZX-DLC":0.9050,"DLC-SZX":0.9020,
+  "SZX-TAO":0.9030,"TAO-SZX":0.9000,
+  "SZX-TNA":0.9020,"TNA-SZX":0.8990,
+  // 武汉系
+  "WUH-KMG":0.9030,"KMG-WUH":0.9000,
+  "WUH-XIY":0.9040,"XIY-WUH":0.9010,
+  "WUH-NKG":0.9100,"NKG-WUH":0.9080,
+  "WUH-XMN":0.9020,"XMN-WUH":0.8990,
+  "WUH-SYX":0.9050,"SYX-WUH":0.9020,
+  "WUH-NNG":0.9010,"NNG-WUH":0.8980,
+  "WUH-HAK":0.9020,"HAK-WUH":0.8990,
+  "WUH-DLC":0.9150,"DLC-WUH":0.9120,
+  "WUH-HRB":0.9100,"HRB-WUH":0.9070,
+  "WUH-DYG":0.9050,"DYG-WUH":0.9020,
+  // 杭州系
+  "HGH-KMG":0.8900,"KMG-HGH":0.8870,
+  "HGH-XIY":0.8950,"XIY-HGH":0.8930,
+  "HGH-XMN":0.8980,"XMN-HGH":0.8950,
+  "HGH-WUH":0.9040,"WUH-HGH":0.9010,
+  "HGH-SYX":0.8980,"SYX-HGH":0.8950,
+  "HGH-NNG":0.8960,"NNG-HGH":0.8930,
+  "HGH-HAK":0.8990,"HAK-HGH":0.8960,
+  "HGH-DYG":0.8940,"DYG-HGH":0.8910,
+  "HGH-CGO":0.9010,"CGO-HGH":0.8980,
+  "HGH-DLC":0.9050,"DLC-HGH":0.9020,
+  // 昆明系
+  "KMG-LXA":0.8900,"LXA-KMG":0.8880,
+  "KMG-SYX":0.9060,"SYX-KMG":0.9030,
+  "KMG-XMN":0.8970,"XMN-KMG":0.8940,
+  "KMG-XIY":0.9010,"XIY-KMG":0.8980,
+  "KMG-NNG":0.9020,"NNG-KMG":0.8990,
+  "KMG-LZY":0.8870,"LZY-KMG":0.8840,
+  "KMG-HAK":0.9030,"HAK-KMG":0.9000,
+  "KMG-KIY":0.9050,"KIY-KMG":0.9020,
+  // 西安系
+  "XIY-SZX":0.8900,"SZX-XIY":0.8870,
+  "XIY-SYX":0.9030,"SYX-XIY":0.9000,
+  "XIY-XMN":0.9000,"XMN-XIY":0.8970,
+  "XIY-LXA":0.8920,"LXA-XIY":0.8890,
+  "XIY-NNG":0.8960,"NNG-XIY":0.8930,
+  "XIY-HAK":0.8970,"HAK-XIY":0.8940,
+  "XIY-LHW":0.9100,"LHW-XIY":0.9070,
+  "XIY-URC":0.9080,"URC-XIY":0.9050,
+  "XIY-KHG":0.9020,"KHG-XIY":0.8990,
+  // 厦门系
+  "XMN-SYX":0.9010,"SYX-XMN":0.8980,
+  "XMN-NNG":0.9000,"NNG-XMN":0.8970,
+  "XMN-HAK":0.9020,"HAK-XMN":0.8990,
+  "XMN-FOC":0.9250,"FOC-XMN":0.9220,
+  // 南宁系
+  "NNG-HAK":0.9100,"HAK-NNG":0.9080,
+  "NNG-KIY":0.9080,"KIY-NNG":0.9050,
+  // 东北系
+  "DLC-HRB":0.9400,"HRB-DLC":0.9370,
+  "DLC-TAO":0.9320,"TAO-DLC":0.9290,
+  // 乌鲁木齐
+  "URC-KHG":0.9200,"KHG-URC":0.9170,
+  "URC-HRB":0.9100,"HRB-URC":0.9070,
+  // 香港
+  "PEK-HKG":0.9150,"HKG-PEK":0.9120,
+  "PKX-HKG":0.9200,"HKG-PKX":0.9170,
+  "PVG-HKG":0.9100,"HKG-PVG":0.9070,
+  "SHA-HKG":0.9100,"HKG-SHA":0.9070,
+  "CAN-HKG":0.9050,"HKG-CAN":0.9020,
+  "SZX-HKG":0.9000,"HKG-SZX":0.8970,
+  "WUH-HKG":0.9100,"HKG-WUH":0.9070,
+  "NKG-HKG":0.9080,"HKG-NKG":0.9050,
+  "HGH-HKG":0.9050,"HKG-HGH":0.9020,
+  "XMN-HKG":0.9070,"HKG-XMN":0.9040,
+  "CTU-HKG":0.9080,"HKG-CTU":0.9050,
+  "HKG-ICN":0.9260,"ICN-HKG":0.9240,
+  "HKG-NRT":0.9220,"NRT-HKG":0.9200,
+  "HKG-BKK":0.9200,"BKK-HKG":0.9180,
+  "HKG-TPE":0.9250,"TPE-HKG":0.9230,
+  // 台北
+  "PVG-TPE":0.9150,"TPE-PVG":0.9130,
+  "SHA-TPE":0.9150,"TPE-SHA":0.9130,
+  "CAN-TPE":0.9100,"TPE-CAN":0.9080,
+  "SZX-TPE":0.9080,"TPE-SZX":0.9060,
+  "XMN-TPE":0.9200,"TPE-XMN":0.9180,
+  "TPE-ICN":0.9280,"ICN-TPE":0.9260,
+  "TPE-NRT":0.9250,"NRT-TPE":0.9230,
+  "TPE-BKK":0.9150,"BKK-TPE":0.9120,
+  // 国际航线
+  "PVG-ICN":0.9250,"ICN-PVG":0.9230,
+  "PVG-NRT":0.9200,"NRT-PVG":0.9180,
+  "SHA-ICN":0.9220,"ICN-SHA":0.9200,
+  "SHA-NRT":0.9180,"NRT-SHA":0.9160,
+  "PEK-ICN":0.9280,"ICN-PEK":0.9260,
+  "PEK-NRT":0.9230,"NRT-PEK":0.9210,
+  "PKX-ICN":0.9300,"ICN-PKX":0.9280,
+  "PKX-NRT":0.9250,"NRT-PKX":0.9230,
+  "CAN-ICN":0.9220,"ICN-CAN":0.9200,
+  "CAN-NRT":0.9180,"NRT-CAN":0.9160,
+  "SZX-ICN":0.9180,"ICN-SZX":0.9160,
+  "CTU-ICN":0.9200,"ICN-CTU":0.9180,
+  "XMN-NRT":0.9180,"NRT-XMN":0.9160,
+  "XMN-ICN":0.9200,"ICN-XMN":0.9180,
+  "ICN-NRT":0.9350,"NRT-ICN":0.9320,
+  // 曼谷
+  "PVG-BKK":0.9150,"BKK-PVG":0.9120,
+  "SHA-BKK":0.9150,"BKK-SHA":0.9120,
+  "CAN-BKK":0.9100,"BKK-CAN":0.9070,
+  "SZX-BKK":0.9080,"BKK-SZX":0.9050,
+  "KMG-BKK":0.9180,"BKK-KMG":0.9150,
+  "NNG-BKK":0.9130,"BKK-NNG":0.9100,
+  "CTU-BKK":0.9100,"BKK-CTU":0.9070,
+  "KIY-BKK":0.9080,"BKK-KIY":0.9050,
+  "FOC-BKK":0.9060,"BKK-FOC":0.9030,
+  "SHA-DMK":0.9100,"DMK-SHA":0.9070,
+  "CAN-DMK":0.9070,"DMK-CAN":0.9040,
+  "NNG-DMK":0.9080,"DMK-NNG":0.9050,
+  "HAK-DMK":0.9060,"DMK-HAK":0.9030,
+  "BKK-ICN":0.9200,"ICN-BKK":0.9180,
+  "BKK-NRT":0.9180,"NRT-BKK":0.9160,
+};
+function getRO(dep,arr,m){
+  const k=dep+"-"+arr, rk=arr+"-"+dep;
+  const base=RO[k]||RO[rk]||((AIRPORTS[dep]?.ot25||0.91)+(AIRPORTS[arr]?.ot25||0.91))/2;
+  return Math.min(0.998,Math.max(0.55,base*(MONTHLY_ONTIME[m]/0.9109)));
+}
+
+// ════════════════════════════════════════════════════════
+// ROUTE AIRLINES
+// ════════════════════════════════════════════════════════
+const RA={
+  "PEK-SHA":["CA","MU","CZ","HU","SC","FM","HO"],"PEK-PVG":["CA","MU","CZ","HU","SC"],
+  "PEK-CAN":["CA","MU","CZ","HU","GS"],"PEK-TFU":["CA","MU","CZ","HU","3U","EU"],
+  "PEK-CTU":["CA","MU","CZ","3U","EU"],"PEK-SZX":["CA","MU","CZ","HU","ZH"],
+  "PEK-HGH":["CA","MU","CZ","HO"],"PEK-KMG":["CA","MU","CZ","HU"],
+  "PEK-XIY":["CA","MU","CZ"],"PEK-WUH":["CA","MU","CZ","HU"],
+  "PEK-XMN":["CA","MU","MF"],"PEK-NKG":["CA","MU","CZ"],
+  "PEK-SYX":["CA","HU","CZ"],"PEK-LXA":["CA","MU"],
+  "PEK-ICN":["CA","MU","KE","OZ"],"PEK-NRT":["CA","NH","JL","MU"],
+  "PEK-HKG":["CA","MU","CX"],"PEK-URC":["CA","MU","CZ"],
+  "PEK-NNG":["CA","MU","CZ"],"PEK-CGO":["CA","MU","CZ","PN"],
+  "PEK-HRB":["CA","MU","SC"],"PEK-DLC":["CA","MU","SC"],
+  "PEK-TAO":["CA","MU","SC"],"PEK-TNA":["CA","MU","SC"],
+  "PEK-TYN":["CA","MU"],"PEK-HET":["CA","MU"],"PEK-LHW":["CA","MU"],
+  "PKX-PVG":["CA","MU","CZ"],"PKX-SHA":["CA","MU","CZ","HO","FM"],
+  "PKX-CAN":["CA","CZ","MU"],"PKX-TFU":["CA","3U","CZ"],
+  "PKX-SZX":["CA","ZH","MU"],"PKX-HGH":["CA","MU","CZ"],
+  "PKX-KMG":["CA","MU"],"PKX-WUH":["CA","MU"],"PKX-LXA":["CA","MU"],
+  "PKX-ICN":["CA","KE","OZ"],"PKX-NRT":["CA","NH","JL"],
+  "PKX-NKG":["CA","MU"],"PKX-XIY":["CA","MU"],"PKX-HKG":["CA","MU","CX"],
+  "PKX-URC":["CA","MU"],"PKX-HRB":["CA","SC"],"PKX-DLC":["CA","SC"],
+  "PVG-SZX":["MU","CZ","ZH","FM","HO","9C","CA"],"PVG-CAN":["MU","CZ","FM","HO","CA"],
+  "PVG-CTU":["MU","3U","FM","HO","CA"],"PVG-TFU":["MU","3U","FM","CA"],
+  "PVG-KMG":["MU","CZ","FM","CA"],"PVG-XIY":["MU","CA","FM"],
+  "PVG-WUH":["MU","CA","FM","HO"],"PVG-NKG":["MU","FM","HO","9C"],
+  "PVG-XMN":["MU","MF","FM","HO"],"PVG-SYX":["MU","FM","CZ","HU"],
+  "PVG-LXA":["MU","CA"],"PVG-HGH":["MU","HO","FM","9C"],
+  "PVG-ICN":["MU","KE","OZ","CA"],"PVG-NRT":["MU","NH","JL","CA"],
+  "PVG-HKG":["MU","CX","CA"],"PVG-TPE":["MU","CI","BR","CA"],
+  "PVG-BKK":["MU","CZ","TG","FD"],"PVG-NGB":["MU","FM","HO","GJ"],
+  "PVG-HFE":["MU","FM","HO"],"PVG-CGO":["MU","CA","PN"],"PVG-FOC":["MU","MF","CA"],
+  "PVG-NNG":["MU","CZ","CA"],"PVG-HAK":["MU","CZ","CA"],
+  "SHA-SZX":["MU","CZ","FM","HO","9C","ZH","CA","SC"],"SHA-CAN":["MU","CZ","FM","HO","CA"],
+  "SHA-HGH":["MU","HO","FM","9C"],"SHA-CTU":["MU","3U","FM","HO","CA"],
+  "SHA-TFU":["MU","3U","FM","CA"],"SHA-KMG":["MU","FM","CA","CZ"],
+  "SHA-XIY":["MU","CA","FM"],"SHA-WUH":["MU","CA","FM","HO"],
+  "SHA-NKG":["MU","FM","HO","9C"],"SHA-XMN":["MU","MF","FM","9C"],
+  "SHA-SYX":["MU","FM","CZ","HU","9C"],"SHA-PEK":["CA","MU","CZ","HU","SC","FM","HO"],
+  "SHA-ICN":["MU","KE","OZ"],"SHA-NRT":["MU","NH","JL"],
+  "SHA-HKG":["MU","CX","CA"],"SHA-TPE":["MU","CI","BR"],
+  "SHA-BKK":["MU","CZ","TG"],"SHA-NNG":["MU","CZ","CA"],
+  "SHA-HAK":["MU","CZ","HU","9C"],"SHA-FOC":["MU","MF","9C"],
+  "SHA-CGO":["MU","CA","PN"],"SHA-NGB":["MU","FM","HO","9C","GJ"],
+  "SHA-HFE":["MU","FM","HO"],"SHA-DYG":["MU","CZ","CA"],
+  "CAN-SZX":["CZ","ZH","MU","CA"],"CAN-HGH":["CZ","MU","CA","HO","9C","ZH"],
+  "CAN-TFU":["CZ","3U","CA","MU"],"CAN-CTU":["CZ","3U","CA","MU"],
+  "CAN-KMG":["CZ","CA","MU","HU"],"CAN-XIY":["CZ","CA","MU"],
+  "CAN-WUH":["CZ","CA","MU"],"CAN-NKG":["CZ","CA","MU","HO"],
+  "CAN-XMN":["CZ","MF","CA","MU"],"CAN-SYX":["CZ","CA","MU","HU"],
+  "CAN-LXA":["CZ","CA"],"CAN-ICN":["CZ","KE","OZ","CA"],
+  "CAN-NRT":["CZ","NH","JL","CA"],"CAN-HKG":["CZ","CX","CA","MU"],
+  "CAN-TPE":["CZ","CI","BR","CA"],"CAN-BKK":["CZ","TG","FD","DD"],
+  "CAN-NNG":["CZ","CA","MU"],"CAN-HAK":["CZ","CA","MU","HU"],
+  "CAN-CGO":["CZ","CA","MU","PN"],"CAN-NGB":["CZ","CA","MU"],
+  "CAN-HFE":["CZ","CA","MU"],"CAN-LHW":["CZ","CA"],"CAN-FOC":["CZ","MF","CA"],
+  "CTU-SZX":["3U","CA","MU","CZ"],"CTU-SYX":["3U","CA","MU"],
+  "CTU-KMG":["3U","CA","CZ","EU"],"CTU-WUH":["3U","CA","MU"],
+  "CTU-NKG":["3U","CA","MU"],"CTU-XMN":["3U","MF","CA"],
+  "CTU-HGH":["3U","CA","MU","HO"],"CTU-XIY":["3U","CA","MU"],
+  "CTU-LXA":["CA","MU","3U"],"CTU-ICN":["3U","CA","KE"],
+  "CTU-NNG":["3U","CA","CZ"],"CTU-LZY":["CA","MU","3U"],
+  "CTU-URC":["CA","3U"],"CTU-KHG":["CA","3U"],
+  "CTU-NRT":["3U","CA","NH"],"CTU-BKK":["3U","CA","TG"],
+  "TFU-SZX":["3U","CA","MU"],"TFU-SYX":["3U","CA"],
+  "TFU-KMG":["3U","CA","EU"],"TFU-WUH":["3U","CA"],
+  "TFU-NKG":["3U","CA"],"TFU-XMN":["3U","MF"],
+  "TFU-LXA":["CA","3U"],"TFU-LZY":["CA","MU"],
+  "SZX-KMG":["ZH","CZ","CA"],"SZX-XIY":["ZH","CA","CZ"],
+  "SZX-WUH":["ZH","CZ","CA"],"SZX-NKG":["ZH","CZ","CA","HO"],
+  "SZX-XMN":["ZH","MF","CZ"],"SZX-SYX":["ZH","CZ","CA","HU"],
+  "SZX-ICN":["ZH","KE","OZ"],"SZX-HKG":["ZH","CX","CA","MU"],
+  "SZX-TPE":["ZH","CI","BR"],"SZX-BKK":["ZH","CZ","TG","FD"],
+  "SZX-NNG":["ZH","CZ","CA"],"SZX-HAK":["ZH","CZ","CA","HU"],
+  "WUH-KMG":["CA","MU","CZ"],"WUH-XIY":["CA","MU"],
+  "WUH-NKG":["CA","MU","HO"],"WUH-XMN":["CA","MF","MU"],
+  "WUH-SYX":["CA","MU","HU"],"WUH-NNG":["CA","MU","CZ"],
+  "WUH-HAK":["CA","MU","CZ"],"WUH-DLC":["CA","MU"],
+  "NKG-SZX":["MU","CZ","ZH","HO"],"NKG-KMG":["MU","CZ","CA"],
+  "NKG-XIY":["MU","CA"],"NKG-XMN":["MU","MF","HO"],
+  "NKG-SYX":["MU","CZ","HU"],"NKG-NNG":["MU","CZ","CA"],
+  "NKG-HAK":["MU","CZ","HU"],"NKG-CGO":["MU","CA","PN"],
+  "HGH-SZX":["MU","ZH","CZ","HO","9C"],"HGH-KMG":["MU","HO","CA"],
+  "HGH-XIY":["MU","CA","HO"],"HGH-XMN":["MU","MF","HO","9C"],
+  "HGH-SYX":["MU","HO","9C","CZ"],"HGH-WUH":["MU","CA","HO"],
+  "HGH-NNG":["MU","CZ","CA"],"HGH-HAK":["MU","CZ","HU","9C"],
+  "HGH-ICN":["MU","KE","HO"],"HGH-NRT":["MU","NH"],
+  "HGH-CGO":["MU","CA","HO"],"HGH-FOC":["MU","MF","9C"],
+  "HGH-NGB":["MU","HO","9C","GJ"],"HGH-HFE":["MU","HO","GJ"],
+  "KMG-LXA":["CA","MU"],"KMG-SYX":["CA","CZ","MU"],
+  "KMG-XMN":["CA","MF","MU"],"KMG-XIY":["CA","MU","CZ"],
+  "KMG-NNG":["CA","CZ","MU","KY"],"KMG-LZY":["CA","MU"],
+  "KMG-BKK":["CA","CZ","MU","TG"],"KMG-HAK":["CA","CZ","MU"],
+  "XIY-SZX":["CA","ZH","MU"],"XIY-KMG":["CA","MU","CZ"],
+  "XIY-LXA":["CA","MU"],"XIY-SYX":["CA","MU","CZ"],
+  "XIY-XMN":["CA","MF","MU"],"XIY-URC":["CA","MU"],
+  "XIY-KHG":["CA","MU"],"XIY-NNG":["CA","MU","CZ"],
+  "XIY-HAK":["CA","MU","CZ"],"XIY-LHW":["CA","MU"],
+  "XMN-SYX":["MF","CA","CZ"],"XMN-SZX":["MF","CZ","CA"],
+  "XMN-ICN":["MF","KE"],"XMN-NRT":["MF","NH","JL"],
+  "XMN-HKG":["MF","CX","CA"],"XMN-NNG":["MF","CA","CZ"],
+  "XMN-HAK":["MF","CA","CZ"],"XMN-FOC":["MF","CA","9C"],
+  "SYX-XIY":["CA","MU","CZ"],"SYX-SZX":["CA","CZ","HU"],
+  "SYX-KMG":["CA","CZ"],"SYX-NNG":["CA","CZ","HU"],
+  "SYX-HAK":["CA","CZ","HU"],"SYX-URC":["CA","MU"],
+  "LXA-SYX":["CA"],"LXA-NNG":["CA","MU"],
+  "HKG-ICN":["CX","KE","OZ"],"HKG-NRT":["CX","JL","NH"],
+  "HKG-BKK":["CX","TG","FD"],"HKG-SZX":["CX","ZH","CA","MU"],
+  "HKG-XMN":["CX","MF","CA"],"HKG-NNG":["CX","CZ","CA"],
+  "HKG-KMG":["CX","CZ","CA"],"HKG-HAK":["CX","CZ","CA"],
+  "HKG-WUH":["CX","CA","MU"],"HKG-NKG":["CX","CA","MU"],
+  "HKG-HGH":["CX","MU","CA","HO"],"HKG-CGO":["CX","CA","MU"],
+  "TPE-ICN":["CI","KE"],"TPE-NRT":["CI","JL","NH","BR"],
+  "TPE-HKG":["CI","CX","BR"],"TPE-BKK":["CI","TG","BR"],
+  "TPE-SZX":["CI","ZH","CA"],"TPE-XMN":["CI","MF","CA"],
+  "TPE-NGB":["CI","MU","CA"],"TPE-FOC":["CI","MF","CA"],
+  "TPE-HAK":["CI","CA","CZ"],"TPE-NNG":["CI","CA","CZ"],
+  "URC-LHW":["CA","MU"],"URC-KHG":["CA","MU","CZ"],
+  "URC-NNG":["CA","MU"],"URC-HRB":["CA","MU"],
+  "NNG-HAK":["CZ","CA","MU"],"NNG-SZX":["CZ","ZH","CA"],
+  "NNG-BKK":["CZ","CA","TG"],"NNG-KIY":["CZ","CA"],
+  "NNG-LHW":["CZ","CA"],"NNG-NGB":["CZ","CA","MU"],
+  "KIY-SZX":["CZ","CA","MU","3U"],"KIY-WUH":["CA","MU","CZ"],
+  "KIY-XMN":["CA","MF"],"KIY-SYX":["CA","CZ"],
+  "KIY-BKK":["CA","CZ","TG"],"KIY-NNG":["CZ","CA"],
+  "HAK-SZX":["CZ","ZH","CA","HU"],"HAK-BKK":["CZ","CA","TG","FD"],
+  "HAK-NNG":["CZ","CA","MU"],"HAK-XMN":["CZ","MF","CA"],
+  "DLC-PVG":["SC","CA","MU"],"DLC-SHA":["SC","CA","MU"],
+  "DLC-CAN":["SC","CA","MU"],"DLC-SZX":["SC","ZH","CA"],
+  "DLC-HGH":["SC","CA","MU","HO"],"DLC-WUH":["SC","CA","MU"],
+  "HRB-PVG":["SC","CA","MU"],"HRB-SHA":["SC","CA","MU"],
+  "HRB-CAN":["SC","CA","MU","CZ"],"HRB-SZX":["SC","ZH","CA"],
+  "HRB-WUH":["CA","MU","SC"],"HRB-NKG":["CA","MU","SC"],
+  "TAO-SHA":["SC","MU","CA","HO"],"TAO-PVG":["SC","MU","CA"],
+  "TAO-CAN":["SC","MU","CA","CZ"],"TAO-SZX":["SC","ZH","CA","CZ"],
+  "TAO-WUH":["SC","CA","MU"],"TAO-KMG":["SC","CA","MU"],
+  "TNA-SHA":["SC","MU","CA"],"TNA-CAN":["SC","MU","CA","CZ"],
+  "TNA-SZX":["SC","ZH","CA"],"TNA-WUH":["CA","MU","SC"],
+  "WEH-SHA":["SC","MU"],"WEH-PVG":["SC","MU"],"WEH-CAN":["SC","MU","CA"],
+  "TYN-SHA":["CA","MU","CZ"],"TYN-CAN":["CA","MU","CZ"],"TYN-SZX":["CA","ZH","MU"],
+  "HET-PVG":["CA","MU"],"HET-SHA":["CA","MU","CZ"],"HET-CAN":["CA","MU","CZ"],
+  "LHW-SZX":["CA","ZH","MU"],"LHW-KMG":["CA","MU"],
+  "FOC-SZX":["MF","ZH","CA"],"FOC-BKK":["MF","CA","TG"],
+  "NGB-SZX":["CA","ZH","MU","HO","GJ"],"NGB-CAN":["CA","MU","HO","GJ"],
+  "HFE-SZX":["CA","ZH","MU"],"HFE-CAN":["CA","MU","CZ"],
+  "CGO-SZX":["CA","ZH","PN"],"CGO-KMG":["CA","MU","CZ","PN"],
+  "DYG-SHA":["CZ","CA","MU"],"DYG-CAN":["CZ","CA"],
+  "LZY-LXA":["CA","MU"],"BKK-ICN":["TG","KE","OZ"],"BKK-NRT":["TG","JL","NH"],
+  "DMK-SHA":["FD","MU"],"DMK-PVG":["FD","MU"],"DMK-SZX":["FD","ZH"],
+  "DMK-CAN":["FD","CZ"],"DMK-NNG":["FD","CZ"],"DMK-HAK":["FD","CZ"],
+  // New airport cross-routes
+  "CGO-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "CGO-DLC": ["CA", "MU", "SC"],
+  "CGO-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "CGO-HAK": ["CZ", "CA", "MU"],
+  "CGO-HET": ["CA", "MU", "SC"],
+  "CGO-HRB": ["CA", "MU", "SC"],
+  "CGO-TAO": ["CA", "MU", "SC"],
+  "CGO-TNA": ["CA", "MU", "SC"],
+  "CGO-TYN": ["CA", "MU", "SC"],
+  "DLC-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "DLC-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "DLC-HET": ["CA", "MU", "SC"],
+  "DLC-TAO": ["CA", "MU", "SC"],
+  "DLC-TNA": ["CA", "MU", "SC"],
+  "DLC-TYN": ["CA", "MU", "SC"],
+  "DYG-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "FOC-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "FOC-CGO": ["MU", "CA", "HO"],
+  "FOC-DLC": ["MU", "CA", "HO"],
+  "FOC-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "FOC-HAK": ["MU", "CA", "HO"],
+  "FOC-HET": ["MU", "CA", "HO"],
+  "FOC-HFE": ["MU", "CA", "HO"],
+  "FOC-HRB": ["MU", "CA", "HO"],
+  "FOC-NGB": ["MU", "CA", "HO"],
+  "FOC-TAO": ["MU", "CA", "HO"],
+  "FOC-TNA": ["MU", "CA", "HO"],
+  "FOC-TYN": ["MU", "CA", "HO"],
+  "HAK-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HAK-DLC": ["CZ", "CA", "MU"],
+  "HAK-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HAK-HET": ["CZ", "CA", "MU"],
+  "HAK-HRB": ["CZ", "CA", "MU"],
+  "HAK-TAO": ["CZ", "CA", "MU"],
+  "HAK-TNA": ["CZ", "CA", "MU"],
+  "HAK-TYN": ["CZ", "CA", "MU"],
+  "HET-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HET-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HFE-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HFE-CGO": ["MU", "CA", "HO"],
+  "HFE-DLC": ["MU", "CA", "HO"],
+  "HFE-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HFE-HAK": ["MU", "CA", "HO"],
+  "HFE-HET": ["MU", "CA", "HO"],
+  "HFE-HRB": ["MU", "CA", "HO"],
+  "HFE-TAO": ["MU", "CA", "HO"],
+  "HFE-TNA": ["MU", "CA", "HO"],
+  "HFE-TYN": ["MU", "CA", "HO"],
+  "HKG-BKK": ["CX", "CA", "MU"],
+  "HKG-CGO": ["CX", "CA", "MU", "CZ"],
+  "HKG-DLC": ["CX", "CA", "MU", "CZ"],
+  "HKG-DMK": ["CX", "CA", "MU"],
+  "HKG-DYG": ["CX", "CA", "MU", "CZ"],
+  "HKG-FOC": ["CX", "CA", "MU", "CZ"],
+  "HKG-HAK": ["CX", "CA", "MU", "CZ"],
+  "HKG-HET": ["CX", "CA", "MU", "CZ"],
+  "HKG-HFE": ["CX", "CA", "MU", "CZ"],
+  "HKG-HRB": ["CX", "CA", "MU", "CZ"],
+  "HKG-KHG": ["CX", "CA", "MU", "CZ"],
+  "HKG-KIY": ["CX", "CA", "MU", "CZ"],
+  "HKG-LHW": ["CX", "CA", "MU", "CZ"],
+  "HKG-LZY": ["CX", "CA", "MU", "CZ"],
+  "HKG-NGB": ["CX", "CA", "MU", "CZ"],
+  "HKG-NNG": ["CX", "CA", "MU", "CZ"],
+  "HKG-TAO": ["CX", "CA", "MU", "CZ"],
+  "HKG-TNA": ["CX", "CA", "MU", "CZ"],
+  "HKG-TPE": ["CX", "CA", "MU"],
+  "HKG-TYN": ["CX", "CA", "MU", "CZ"],
+  "HKG-URC": ["CX", "CA", "MU", "CZ"],
+  "HKG-WEH": ["CX", "CA", "MU", "CZ"],
+  "HRB-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HRB-DLC": ["CA", "MU", "SC"],
+  "HRB-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HRB-HET": ["CA", "MU", "SC"],
+  "HRB-TAO": ["CA", "MU", "SC"],
+  "HRB-TNA": ["CA", "MU", "SC"],
+  "HRB-TYN": ["CA", "MU", "SC"],
+  "KHG-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "KIY-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "KIY-CGO": ["CA", "3U", "MU"],
+  "KIY-DLC": ["CA", "3U", "MU"],
+  "KIY-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "KIY-FOC": ["MU", "CA", "HO"],
+  "KIY-HAK": ["CA", "3U", "MU"],
+  "KIY-HET": ["CA", "3U", "MU"],
+  "KIY-HFE": ["MU", "CA", "HO"],
+  "KIY-HRB": ["CA", "3U", "MU"],
+  "KIY-LHW": ["CA", "MU", "CZ"],
+  "KIY-NGB": ["MU", "CA", "HO"],
+  "KIY-NNG": ["CA", "3U", "MU"],
+  "KIY-TAO": ["CA", "3U", "MU"],
+  "KIY-TNA": ["CA", "3U", "MU"],
+  "KIY-TYN": ["CA", "3U", "MU"],
+  "KIY-URC": ["CA", "MU", "CZ"],
+  "LHW-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "LHW-CGO": ["CA", "MU", "CZ"],
+  "LHW-DLC": ["CA", "MU", "CZ"],
+  "LHW-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "LHW-FOC": ["MU", "CA", "HO"],
+  "LHW-HAK": ["CA", "MU", "CZ"],
+  "LHW-HET": ["CA", "MU", "CZ"],
+  "LHW-HFE": ["MU", "CA", "HO"],
+  "LHW-HRB": ["CA", "MU", "CZ"],
+  "LHW-NGB": ["MU", "CA", "HO"],
+  "LHW-TAO": ["CA", "MU", "CZ"],
+  "LHW-TNA": ["CA", "MU", "CZ"],
+  "LHW-TYN": ["CA", "MU", "CZ"],
+  "LZY-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "NGB-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "NGB-CGO": ["MU", "CA", "HO"],
+  "NGB-DLC": ["MU", "CA", "HO"],
+  "NGB-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "NGB-HAK": ["MU", "CA", "HO"],
+  "NGB-HET": ["MU", "CA", "HO"],
+  "NGB-HFE": ["MU", "CA", "HO"],
+  "NGB-HRB": ["MU", "CA", "HO"],
+  "NGB-TAO": ["MU", "CA", "HO"],
+  "NGB-TNA": ["MU", "CA", "HO"],
+  "NGB-TYN": ["MU", "CA", "HO"],
+  "NNG-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "NNG-CGO": ["CZ", "CA", "MU"],
+  "NNG-DLC": ["CZ", "CA", "MU"],
+  "NNG-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "NNG-FOC": ["MU", "CA", "HO"],
+  "NNG-HAK": ["CZ", "CA", "MU"],
+  "NNG-HET": ["CZ", "CA", "MU"],
+  "NNG-HFE": ["MU", "CA", "HO"],
+  "NNG-HRB": ["CZ", "CA", "MU"],
+  "NNG-LHW": ["CA", "MU", "CZ"],
+  "NNG-NGB": ["MU", "CA", "HO"],
+  "NNG-TAO": ["CZ", "CA", "MU"],
+  "NNG-TNA": ["CZ", "CA", "MU"],
+  "NNG-TYN": ["CZ", "CA", "MU"],
+  "TAO-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "TAO-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "TAO-HET": ["CA", "MU", "SC"],
+  "TAO-TNA": ["CA", "MU", "SC"],
+  "TAO-TYN": ["CA", "MU", "SC"],
+  "TNA-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "TNA-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "TNA-HET": ["CA", "MU", "SC"],
+  "TNA-TYN": ["CA", "MU", "SC"],
+  "TPE-BKK": ["CI", "BR", "CA", "MU"],
+  "TPE-CGO": ["CI", "BR", "CA", "MU"],
+  "TPE-DLC": ["CI", "BR", "CA", "MU"],
+  "TPE-DMK": ["CI", "BR", "CA", "MU"],
+  "TPE-DYG": ["CI", "BR", "CA", "MU"],
+  "TPE-FOC": ["CI", "BR", "CA", "MU"],
+  "TPE-HAK": ["CI", "BR", "CA", "MU"],
+  "TPE-HET": ["CI", "BR", "CA", "MU"],
+  "TPE-HFE": ["CI", "BR", "CA", "MU"],
+  "TPE-HRB": ["CI", "BR", "CA", "MU"],
+  "TPE-KHG": ["CI", "BR", "CA", "MU"],
+  "TPE-KIY": ["CI", "BR", "CA", "MU"],
+  "TPE-LHW": ["CI", "BR", "CA", "MU"],
+  "TPE-LZY": ["CI", "BR", "CA", "MU"],
+  "TPE-NGB": ["CI", "BR", "CA", "MU"],
+  "TPE-NNG": ["CI", "BR", "CA", "MU"],
+  "TPE-TAO": ["CI", "BR", "CA", "MU"],
+  "TPE-TNA": ["CI", "BR", "CA", "MU"],
+  "TPE-TYN": ["CI", "BR", "CA", "MU"],
+  "TPE-URC": ["CI", "BR", "CA", "MU"],
+  "TPE-WEH": ["CI", "BR", "CA", "MU"],
+  "TYN-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "TYN-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "TYN-HET": ["CA", "MU", "SC"],
+  "URC-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "URC-CGO": ["CA", "MU", "CZ"],
+  "URC-DLC": ["CA", "MU", "CZ"],
+  "URC-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "URC-FOC": ["MU", "CA", "HO"],
+  "URC-HAK": ["CA", "MU", "CZ"],
+  "URC-HET": ["CA", "MU", "CZ"],
+  "URC-HFE": ["MU", "CA", "HO"],
+  "URC-HRB": ["CA", "MU", "CZ"],
+  "URC-LHW": ["CA", "MU", "CZ"],
+  "URC-NGB": ["MU", "CA", "HO"],
+  "URC-NNG": ["CA", "MU", "CZ"],
+  "URC-TAO": ["CA", "MU", "CZ"],
+  "URC-TNA": ["CA", "MU", "CZ"],
+  "URC-TYN": ["CA", "MU", "CZ"],
+  "WEH-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+};
+
+// ════════════════════════════════════════════════════════
+// DAILY FLIGHT COUNTS
+// ════════════════════════════════════════════════════════
+const RD={
+  "SHA-SZX":40,"PEK-SHA":35,"PEK-PVG":28,"CAN-SHA":35,"HGH-CAN":33,
+  "HGH-SZX":32,"SZX-PEK":30,"PKX-CAN":30,"PVG-SZX":30,
+  "PKX-SHA":28,"PVG-CAN":25,"CTU-PEK":24,"TFU-CAN":22,"PEK-CAN":22,
+  "CTU-SZX":20,"TFU-PEK":20,"PKX-PVG":18,"CTU-SHA":18,"TFU-SHA":18,
+  "CAN-KMG":16,"CTU-KMG":15,"CTU-HGH":14,"WUH-PEK":14,"NKG-PEK":14,
+  "CAN-WUH":13,"PVG-XIY":13,"SHA-KMG":13,"SZX-KMG":12,"HGH-KMG":12,
+  "SHA-XMN":12,"PVG-NKG":12,"SHA-WUH":12,"CAN-XIY":12,"PVG-WUH":10,
+  "TFU-KMG":10,"TFU-SZX":10,"SHA-SYX":10,"CAN-SYX":10,"CTU-SYX":9,
+  "SHA-NKG":9,"PVG-XMN":9,"CAN-XMN":9,"XMN-SZX":9,"WUH-SZX":9,
+  "SZX-SYX":9,"WUH-KMG":8,"HGH-XMN":8,"NKG-KMG":8,"KMG-LXA":8,
+  "TFU-LXA":7,"CTU-LXA":7,"PEK-LXA":7,"PKX-LXA":7,"CAN-LXA":6,
+  "XMN-ICN":6,"XMN-NRT":6,"PVG-ICN":10,"PVG-NRT":8,"SHA-ICN":8,
+  "SHA-NRT":6,"PEK-ICN":9,"PEK-NRT":7,"PKX-ICN":7,"PKX-NRT":5,
+  "CAN-ICN":7,"CAN-NRT":5,"SZX-ICN":6,"CTU-ICN":5,"ICN-NRT":14,
+  // HKG routes
+  "PEK-HKG":12,"PKX-HKG":8,"PVG-HKG":14,"SHA-HKG":12,"CAN-HKG":18,
+  "SZX-HKG":22,"WUH-HKG":8,"NKG-HKG":7,"HGH-HKG":9,"XMN-HKG":8,
+  "KMG-HKG":6,"CTU-HKG":8,"TFU-HKG":7,"HKG-ICN":12,"HKG-NRT":10,"HKG-BKK":14,
+  // TPE routes
+  "PVG-TPE":10,"SHA-TPE":8,"CAN-TPE":8,"SZX-TPE":9,"XMN-TPE":10,
+  "NGB-TPE":6,"FOC-TPE":7,"HKG-TPE":20,"TPE-ICN":14,"TPE-NRT":16,
+  // NNG routes
+  "CAN-NNG":12,"SHA-NNG":8,"PVG-NNG":8,"CTU-NNG":7,"SZX-NNG":8,
+  "WUH-NNG":6,"NKG-NNG":6,"HGH-NNG":5,"KMG-NNG":6,"XIY-NNG":5,
+  "HKG-NNG":8,"NNG-HAK":10,"NNG-BKK":8,"NNG-KIY":6,
+  // HAK routes
+  "CAN-HAK":12,"SHA-HAK":10,"PVG-HAK":8,"SZX-HAK":12,"XMN-HAK":6,
+  "WUH-HAK":6,"NKG-HAK":6,"HGH-HAK":6,"CTU-HAK":5,"KMG-HAK":5,
+  "HAK-BKK":7,"HAK-NNG":10,
+  // NGB routes
+  "SHA-NGB":18,"PVG-NGB":14,"CAN-NGB":10,"SZX-NGB":10,"HGH-NGB":20,
+  "TPE-NGB":6,"NNG-NGB":5,
+  // FOC routes
+  "PVG-FOC":9,"SHA-FOC":8,"CAN-FOC":8,"SZX-FOC":8,"XMN-FOC":14,
+  "HGH-FOC":7,"TPE-FOC":8,"FOC-BKK":5,
+  // HFE routes
+  "PVG-HFE":12,"SHA-HFE":10,"CAN-HFE":8,"SZX-HFE":8,"HGH-HFE":10,
+  "WUH-HFE":6,"NKG-HFE":8,
+  // CGO routes
+  "PVG-CGO":9,"SHA-CGO":8,"CAN-CGO":10,"SZX-CGO":9,"WUH-CGO":8,
+  "NKG-CGO":8,"HGH-CGO":8,"KMG-CGO":6,"PEK-CGO":12,"PKX-CGO":8,
+  // URC routes
+  "PEK-URC":10,"PKX-URC":8,"PVG-URC":6,"SHA-URC":5,"CAN-URC":6,
+  "CTU-URC":8,"XIY-URC":6,"URC-KHG":8,"URC-HRB":5,
+  // KHG routes
+  "PEK-KHG":5,"PKX-KHG":4,"CTU-KHG":6,"XIY-KHG":5,"URC-KHG":8,
+  // LHW routes
+  "CAN-LHW":6,"SHA-LHW":5,"PVG-LHW":5,"CTU-LHW":5,"SZX-LHW":5,
+  "XIY-LHW":6,"URC-LHW":5,"NNG-LHW":4,"LHW-KMG":5,
+  // KIY routes
+  "CAN-KIY":8,"SHA-KIY":7,"PVG-KIY":6,"SZX-KIY":8,"CTU-KIY":8,
+  "WUH-KIY":6,"NKG-KIY":5,"HGH-KIY":5,"KMG-KIY":6,
+  "NNG-KIY":6,"KIY-BKK":5,
+  // DYG routes
+  "SHA-DYG":8,"PVG-DYG":7,"CAN-DYG":10,"SZX-DYG":8,"WUH-DYG":6,
+  "NKG-DYG":5,"HGH-DYG":5,"CTU-DYG":6,
+  // LZY routes
+  "CTU-LZY":6,"TFU-LZY":5,"LXA-LZY":6,"KMG-LZY":5,
+  // LXA-LZY internal Tibet
+  "LZY-LXA":6,
+  // HRB routes
+  "PEK-HRB":14,"PKX-HRB":8,"PVG-HRB":8,"SHA-HRB":7,"CAN-HRB":8,
+  "SZX-HRB":7,"WUH-HRB":6,"CTU-HRB":5,"URC-HRB":5,
+  // DLC routes
+  "PEK-DLC":16,"PKX-DLC":10,"PVG-DLC":10,"SHA-DLC":9,"CAN-DLC":9,
+  "SZX-DLC":8,"WUH-DLC":7,"HGH-DLC":7,"NKG-DLC":7,
+  // TAO routes
+  "PEK-TAO":12,"PKX-TAO":8,"PVG-TAO":10,"SHA-TAO":12,"CAN-TAO":10,
+  "SZX-TAO":10,"WUH-TAO":8,"CTU-TAO":6,"KMG-TAO":5,
+  // TNA routes
+  "PEK-TNA":10,"PVG-TNA":8,"SHA-TNA":9,"CAN-TNA":8,"SZX-TNA":8,
+  "WUH-TNA":7,"CTU-TNA":5,
+  // WEH routes
+  "PVG-WEH":5,"SHA-WEH":5,"CAN-WEH":4,"SZX-WEH":4,
+  // TYN routes
+  "PEK-TYN":10,"PVG-TYN":7,"SHA-TYN":7,"CAN-TYN":8,"SZX-TYN":7,"CTU-TYN":5,
+  // HET routes
+  "PEK-HET":10,"PKX-HET":6,"PVG-HET":6,"SHA-HET":6,"CAN-HET":6,
+  // BKK international routes
+  "PVG-BKK":12,"SHA-BKK":10,"CAN-BKK":14,"SZX-BKK":12,"CTU-BKK":8,
+  "KMG-BKK":10,"NNG-BKK":8,"HAK-BKK":7,"KIY-BKK":5,"FOC-BKK":5,
+  "HKG-BKK":14,"TPE-BKK":10,"BKK-ICN":10,"BKK-NRT":10,
+  // DMK
+  "SHA-DMK":6,"PVG-DMK":5,"CAN-DMK":6,"SZX-DMK":5,"NNG-DMK":4,"HAK-DMK":4,
+  // New airport cross-routes
+  "CGO-BKK": 5,
+  "CGO-DLC": 4,
+  "CGO-DMK": 4,
+  "CGO-HAK": 4,
+  "CGO-HET": 4,
+  "CGO-HRB": 4,
+  "CGO-TAO": 4,
+  "CGO-TNA": 4,
+  "CGO-TYN": 4,
+  "DLC-BKK": 5,
+  "DLC-DMK": 4,
+  "DLC-HET": 4,
+  "DLC-TAO": 4,
+  "DLC-TNA": 4,
+  "DLC-TYN": 4,
+  "DYG-BKK": 3,
+  "FOC-BKK": 5,
+  "FOC-CGO": 4,
+  "FOC-DLC": 4,
+  "FOC-DMK": 4,
+  "FOC-HAK": 4,
+  "FOC-HET": 4,
+  "FOC-HFE": 4,
+  "FOC-HRB": 4,
+  "FOC-NGB": 4,
+  "FOC-TAO": 4,
+  "FOC-TNA": 4,
+  "FOC-TYN": 4,
+  "HAK-BKK": 5,
+  "HAK-DLC": 4,
+  "HAK-DMK": 4,
+  "HAK-HET": 4,
+  "HAK-HRB": 4,
+  "HAK-TAO": 4,
+  "HAK-TNA": 4,
+  "HAK-TYN": 4,
+  "HET-BKK": 5,
+  "HET-DMK": 4,
+  "HFE-BKK": 5,
+  "HFE-CGO": 4,
+  "HFE-DLC": 4,
+  "HFE-DMK": 4,
+  "HFE-HAK": 4,
+  "HFE-HET": 4,
+  "HFE-HRB": 4,
+  "HFE-TAO": 4,
+  "HFE-TNA": 4,
+  "HFE-TYN": 4,
+  "HKG-BKK": 8,
+  "HKG-CGO": 6,
+  "HKG-DLC": 6,
+  "HKG-DMK": 6,
+  "HKG-DYG": 4,
+  "HKG-FOC": 6,
+  "HKG-HAK": 6,
+  "HKG-HET": 6,
+  "HKG-HFE": 6,
+  "HKG-HRB": 6,
+  "HKG-KHG": 4,
+  "HKG-KIY": 6,
+  "HKG-LHW": 6,
+  "HKG-LZY": 4,
+  "HKG-NGB": 6,
+  "HKG-NNG": 6,
+  "HKG-TAO": 6,
+  "HKG-TNA": 6,
+  "HKG-TPE": 8,
+  "HKG-TYN": 6,
+  "HKG-URC": 6,
+  "HKG-WEH": 4,
+  "HRB-BKK": 5,
+  "HRB-DLC": 4,
+  "HRB-DMK": 4,
+  "HRB-HET": 4,
+  "HRB-TAO": 4,
+  "HRB-TNA": 4,
+  "HRB-TYN": 4,
+  "KHG-BKK": 3,
+  "KIY-BKK": 5,
+  "KIY-CGO": 4,
+  "KIY-DLC": 4,
+  "KIY-DMK": 4,
+  "KIY-FOC": 4,
+  "KIY-HAK": 4,
+  "KIY-HET": 4,
+  "KIY-HFE": 4,
+  "KIY-HRB": 4,
+  "KIY-LHW": 4,
+  "KIY-NGB": 4,
+  "KIY-NNG": 4,
+  "KIY-TAO": 4,
+  "KIY-TNA": 4,
+  "KIY-TYN": 4,
+  "KIY-URC": 4,
+  "LHW-BKK": 5,
+  "LHW-CGO": 4,
+  "LHW-DLC": 4,
+  "LHW-DMK": 4,
+  "LHW-FOC": 4,
+  "LHW-HAK": 4,
+  "LHW-HET": 4,
+  "LHW-HFE": 4,
+  "LHW-HRB": 4,
+  "LHW-NGB": 4,
+  "LHW-TAO": 4,
+  "LHW-TNA": 4,
+  "LHW-TYN": 4,
+  "LZY-BKK": 3,
+  "NGB-BKK": 5,
+  "NGB-CGO": 4,
+  "NGB-DLC": 4,
+  "NGB-DMK": 4,
+  "NGB-HAK": 4,
+  "NGB-HET": 4,
+  "NGB-HFE": 4,
+  "NGB-HRB": 4,
+  "NGB-TAO": 4,
+  "NGB-TNA": 4,
+  "NGB-TYN": 4,
+  "NNG-BKK": 5,
+  "NNG-CGO": 4,
+  "NNG-DLC": 4,
+  "NNG-DMK": 4,
+  "NNG-FOC": 4,
+  "NNG-HAK": 4,
+  "NNG-HET": 4,
+  "NNG-HFE": 4,
+  "NNG-HRB": 4,
+  "NNG-LHW": 4,
+  "NNG-NGB": 4,
+  "NNG-TAO": 4,
+  "NNG-TNA": 4,
+  "NNG-TYN": 4,
+  "TAO-BKK": 5,
+  "TAO-DMK": 4,
+  "TAO-HET": 4,
+  "TAO-TNA": 4,
+  "TAO-TYN": 4,
+  "TNA-BKK": 5,
+  "TNA-DMK": 4,
+  "TNA-HET": 4,
+  "TNA-TYN": 4,
+  "TPE-BKK": 6,
+  "TPE-CGO": 5,
+  "TPE-DLC": 5,
+  "TPE-DMK": 5,
+  "TPE-DYG": 3,
+  "TPE-FOC": 5,
+  "TPE-HAK": 5,
+  "TPE-HET": 5,
+  "TPE-HFE": 5,
+  "TPE-HRB": 5,
+  "TPE-KHG": 3,
+  "TPE-KIY": 5,
+  "TPE-LHW": 5,
+  "TPE-LZY": 3,
+  "TPE-NGB": 5,
+  "TPE-NNG": 5,
+  "TPE-TAO": 5,
+  "TPE-TNA": 5,
+  "TPE-TYN": 5,
+  "TPE-URC": 5,
+  "TPE-WEH": 3,
+  "TYN-BKK": 5,
+  "TYN-DMK": 4,
+  "TYN-HET": 4,
+  "URC-BKK": 5,
+  "URC-CGO": 4,
+  "URC-DLC": 4,
+  "URC-DMK": 4,
+  "URC-FOC": 4,
+  "URC-HAK": 4,
+  "URC-HET": 4,
+  "URC-HFE": 4,
+  "URC-HRB": 4,
+  "URC-LHW": 4,
+  "URC-NGB": 4,
+  "URC-NNG": 4,
+  "URC-TAO": 4,
+  "URC-TNA": 4,
+  "URC-TYN": 4,
+  "WEH-BKK": 3,
+};
+
+// ════════════════════════════════════════════════════════
+// FLIGHT TIMES (minutes)
+// ════════════════════════════════════════════════════════
+const FT={ // flight time in minutes
+  "PEK-SHA":130,"PEK-PVG":145,"PEK-CAN":195,"PEK-TFU":225,"PEK-CTU":230,
+  "PEK-SZX":210,"PEK-HGH":160,"PEK-KMG":250,"PEK-XIY":120,"PEK-WUH":155,
+  "PEK-XMN":195,"PEK-NKG":140,"PEK-SYX":250,"PEK-LXA":310,"PEK-ICN":120,
+  "PEK-NRT":210,"PEK-HKG":200,"PEK-URC":290,"PEK-NNG":205,"PEK-CGO":90,
+  "PEK-HRB":120,"PEK-DLC":100,"PEK-TAO":90,"PEK-TNA":85,"PEK-TYN":80,
+  "PEK-HET":80,"PEK-LHW":160,"PEK-KHG":350,
+  "PKX-PVG":145,"PKX-SHA":130,"PKX-CAN":195,"PKX-TFU":225,"PKX-SZX":210,
+  "PKX-HGH":160,"PKX-KMG":250,"PKX-WUH":155,"PKX-LXA":310,"PKX-ICN":120,
+  "PKX-NRT":215,"PKX-NKG":140,"PKX-XIY":120,"PKX-HKG":200,"PKX-URC":290,
+  "PKX-HRB":120,"PKX-DLC":100,
+  "PVG-SZX":175,"PVG-CAN":165,"PVG-CTU":230,"PVG-TFU":235,"PVG-KMG":230,
+  "PVG-XIY":180,"PVG-WUH":100,"PVG-NKG":60,"PVG-XMN":95,"PVG-SYX":210,
+  "PVG-LXA":340,"PVG-HGH":45,"PVG-ICN":110,"PVG-NRT":180,
+  "PVG-HKG":170,"PVG-TPE":95,"PVG-BKK":265,"PVG-NGB":50,"PVG-HFE":60,
+  "PVG-CGO":100,"PVG-FOC":95,"PVG-NNG":175,"PVG-HAK":195,"PVG-URC":350,
+  "PVG-DYG":160,"PVG-HRB":200,"PVG-DLC":130,"PVG-TAO":90,"PVG-TNA":95,
+  "PVG-WEH":110,"PVG-TYN":155,"PVG-HET":200,"PVG-LHW":225,"PVG-KIY":155,
+  "SHA-SZX":180,"SHA-CAN":165,"SHA-CTU":230,"SHA-TFU":235,"SHA-KMG":225,
+  "SHA-XIY":175,"SHA-WUH":100,"SHA-NKG":60,"SHA-XMN":95,"SHA-SYX":210,
+  "SHA-HGH":40,"SHA-ICN":110,"SHA-NRT":180,"SHA-HKG":170,"SHA-TPE":95,
+  "SHA-BKK":265,"SHA-NNG":175,"SHA-HAK":195,"SHA-FOC":95,"SHA-CGO":100,
+  "SHA-NGB":50,"SHA-HFE":60,"SHA-DYG":160,"SHA-HRB":200,"SHA-DLC":130,
+  "SHA-TAO":90,"SHA-TNA":95,"SHA-WEH":110,"SHA-TYN":155,"SHA-HET":200,
+  "SHA-URC":350,"SHA-LHW":225,"SHA-KIY":155,"SHA-DMK":280,
+  "CAN-SZX":45,"CAN-HGH":115,"CAN-CTU":180,"CAN-TFU":175,"CAN-KMG":130,
+  "CAN-XIY":180,"CAN-WUH":105,"CAN-NKG":145,"CAN-XMN":90,"CAN-SYX":80,
+  "CAN-LXA":250,"CAN-ICN":180,"CAN-NRT":250,"CAN-HKG":60,"CAN-TPE":105,
+  "CAN-BKK":175,"CAN-NNG":80,"CAN-HAK":80,"CAN-CGO":155,"CAN-NGB":115,
+  "CAN-HFE":140,"CAN-LHW":230,"CAN-FOC":85,"CAN-DYG":90,"CAN-HRB":275,
+  "CAN-DLC":220,"CAN-TAO":190,"CAN-TNA":185,"CAN-TYN":195,"CAN-HET":240,
+  "CAN-URC":330,"CAN-KIY":80,
+  "CTU-SZX":185,"CTU-SYX":185,"CTU-KMG":95,"CTU-WUH":140,"CTU-NKG":180,
+  "CTU-XMN":185,"CTU-HGH":210,"CTU-XIY":90,"CTU-LXA":155,"CTU-ICN":280,
+  "CTU-NRT":280,"CTU-NNG":110,"CTU-LZY":75,"CTU-URC":220,"CTU-KHG":280,
+  "CTU-DYG":65,"CTU-HRB":245,"CTU-TAO":185,"CTU-BKK":145,"CTU-HKG":185,
+  "TFU-SZX":185,"TFU-SYX":185,"TFU-KMG":95,"TFU-WUH":140,"TFU-NKG":180,
+  "TFU-XMN":185,"TFU-LXA":155,"TFU-LZY":75,
+  "SZX-KMG":145,"SZX-XIY":185,"SZX-WUH":110,"SZX-NKG":155,"SZX-XMN":80,
+  "SZX-SYX":75,"SZX-ICN":195,"SZX-HKG":45,"SZX-TPE":100,"SZX-BKK":170,
+  "SZX-NNG":80,"SZX-HAK":80,"SZX-CGO":170,"SZX-NGB":110,"SZX-FOC":80,
+  "SZX-HFE":145,"SZX-DYG":95,"SZX-HRB":290,"SZX-DLC":225,"SZX-TAO":195,
+  "SZX-TNA":190,"SZX-WEH":210,"SZX-TYN":205,"SZX-LHW":235,"SZX-KIY":95,
+  "WUH-KMG":140,"WUH-XIY":100,"WUH-NKG":80,"WUH-XMN":110,"WUH-SYX":165,
+  "WUH-NNG":110,"WUH-HAK":130,"WUH-DLC":130,"WUH-HRB":175,"WUH-DYG":90,
+  "NKG-KMG":200,"NKG-XIY":150,"NKG-XMN":100,"NKG-SYX":190,"NKG-SZX":155,
+  "NKG-NNG":165,"NKG-HAK":185,"NKG-CGO":90,"NKG-DLC":130,"NKG-TAO":80,
+  "HGH-KMG":220,"HGH-XIY":175,"HGH-XMN":85,"HGH-SYX":195,"HGH-SZX":130,
+  "HGH-WUH":90,"HGH-NNG":165,"HGH-HAK":185,"HGH-ICN":120,"HGH-NRT":185,
+  "HGH-CGO":110,"HGH-FOC":80,"HGH-NGB":35,"HGH-HFE":65,"HGH-DLC":130,"HGH-DYG":150,
+  "KMG-LXA":140,"KMG-SYX":120,"KMG-XMN":185,"KMG-XIY":155,"KMG-NNG":90,
+  "KMG-LZY":80,"KMG-BKK":105,"KMG-HAK":130,"KMG-KIY":75,
+  "XIY-SZX":185,"XIY-KMG":155,"XIY-LXA":190,"XIY-SYX":200,"XIY-XMN":185,
+  "XIY-URC":210,"XIY-KHG":270,"XIY-NNG":160,"XIY-HAK":185,"XIY-LHW":65,
+  "XMN-SYX":130,"XMN-SZX":80,"XMN-ICN":190,"XMN-NRT":240,"XMN-HKG":80,
+  "XMN-NNG":90,"XMN-HAK":115,"XMN-FOC":35,
+  "SYX-XIY":200,"SYX-SZX":75,"SYX-KMG":120,"SYX-NNG":80,"SYX-HAK":50,
+  "SYX-URC":290,"LXA-SYX":240,"LXA-NNG":280,"LZY-LXA":35,
+  "HKG-ICN":210,"HKG-NRT":250,"HKG-BKK":140,"HKG-SZX":45,"HKG-XMN":80,
+  "HKG-NNG":85,"HKG-KMG":120,"HKG-HAK":85,"HKG-WUH":110,"HKG-NKG":145,
+  "HKG-HGH":120,"HKG-CGO":155,"HKG-TPE":90,
+  "TPE-ICN":135,"TPE-NRT":150,"TPE-HKG":90,"TPE-BKK":225,"TPE-SZX":105,
+  "TPE-XMN":65,"TPE-NGB":90,"TPE-FOC":70,"TPE-HAK":120,"TPE-NNG":115,
+  "URC-LHW":175,"URC-KHG":105,"URC-NNG":285,"URC-HRB":320,
+  "NNG-HAK":55,"NNG-SZX":80,"NNG-BKK":135,"NNG-KIY":60,"NNG-NGB":175,"NNG-LHW":220,
+  "KIY-SZX":115,"KIY-WUH":115,"KIY-XMN":140,"KIY-SYX":125,"KIY-BKK":110,"KIY-NNG":60,
+  "HAK-SZX":80,"HAK-BKK":130,"HAK-NNG":55,"HAK-XMN":115,
+  "DLC-PVG":130,"DLC-SHA":130,"DLC-CAN":220,"DLC-SZX":225,"DLC-HGH":130,"DLC-WUH":130,
+  "HRB-PVG":200,"HRB-SHA":200,"HRB-CAN":275,"HRB-SZX":290,"HRB-WUH":175,"HRB-NKG":195,
+  "TAO-SHA":90,"TAO-PVG":90,"TAO-CAN":190,"TAO-SZX":195,"TAO-WUH":120,"TAO-KMG":250,
+  "TNA-SHA":95,"TNA-CAN":185,"TNA-SZX":190,"TNA-WUH":115,
+  "WEH-SHA":110,"WEH-PVG":110,"WEH-CAN":215,
+  "TYN-SHA":155,"TYN-CAN":195,"TYN-SZX":205,
+  "HET-PVG":200,"HET-SHA":200,"HET-CAN":240,
+  "LHW-SZX":235,"LHW-KMG":215,"LHW-NNG":220,
+  "FOC-SZX":80,"FOC-BKK":220,"FOC-TPE":70,
+  "NGB-SZX":110,"NGB-CAN":115,"NGB-TPE":90,
+  "HFE-SZX":145,"HFE-CAN":140,
+  "CGO-SZX":170,"CGO-KMG":225,
+  "DYG-SHA":160,"DYG-CAN":90,"DYG-CTU":65,
+  "BKK-ICN":285,"BKK-NRT":325,
+  "DMK-SHA":280,"DMK-PVG":280,"DMK-SZX":170,"DMK-CAN":175,"DMK-NNG":135,"DMK-HAK":130,
+  // New airport cross-routes
+  "BKK-CGO": 120,
+  "BKK-DLC": 120,
+  "BKK-DYG": 120,
+  "BKK-FOC": 120,
+  "BKK-HAK": 130,
+  "BKK-HET": 120,
+  "BKK-HFE": 120,
+  "BKK-HKG": 120,
+  "BKK-HRB": 120,
+  "BKK-KHG": 120,
+  "BKK-KIY": 110,
+  "BKK-LHW": 120,
+  "BKK-LZY": 120,
+  "BKK-NGB": 120,
+  "BKK-NNG": 135,
+  "BKK-TAO": 120,
+  "BKK-TNA": 120,
+  "BKK-TPE": 120,
+  "BKK-TYN": 120,
+  "BKK-URC": 120,
+  "BKK-WEH": 120,
+  "CGO-BKK": 120,
+  "CGO-DLC": 165,
+  "CGO-DMK": 120,
+  "CGO-FOC": 155,
+  "CGO-HAK": 200,
+  "CGO-HET": 230,
+  "CGO-HFE": 75,
+  "CGO-HKG": 155,
+  "CGO-HRB": 230,
+  "CGO-KIY": 165,
+  "CGO-LHW": 190,
+  "CGO-NGB": 130,
+  "CGO-NNG": 180,
+  "CGO-TAO": 120,
+  "CGO-TNA": 100,
+  "CGO-TPE": 160,
+  "CGO-TYN": 90,
+  "CGO-URC": 260,
+  "DLC-BKK": 120,
+  "DLC-CGO": 165,
+  "DLC-DMK": 120,
+  "DLC-FOC": 200,
+  "DLC-HAK": 340,
+  "DLC-HET": 200,
+  "DLC-HFE": 165,
+  "DLC-HKG": 225,
+  "DLC-HRB": 70,
+  "DLC-KIY": 305,
+  "DLC-LHW": 300,
+  "DLC-NGB": 170,
+  "DLC-NNG": 310,
+  "DLC-TAO": 75,
+  "DLC-TNA": 70,
+  "DLC-TPE": 200,
+  "DLC-TYN": 165,
+  "DLC-URC": 320,
+  "DMK-CGO": 120,
+  "DMK-DLC": 120,
+  "DMK-FOC": 120,
+  "DMK-HAK": 130,
+  "DMK-HET": 120,
+  "DMK-HFE": 120,
+  "DMK-HKG": 120,
+  "DMK-HRB": 120,
+  "DMK-KIY": 110,
+  "DMK-LHW": 120,
+  "DMK-NGB": 120,
+  "DMK-NNG": 135,
+  "DMK-TAO": 120,
+  "DMK-TNA": 120,
+  "DMK-TPE": 120,
+  "DMK-TYN": 120,
+  "DMK-URC": 120,
+  "DYG-BKK": 120,
+  "DYG-HKG": 100,
+  "DYG-TPE": 165,
+  "FOC-BKK": 120,
+  "FOC-CGO": 155,
+  "FOC-DLC": 200,
+  "FOC-DMK": 120,
+  "FOC-HAK": 165,
+  "FOC-HET": 120,
+  "FOC-HFE": 115,
+  "FOC-HKG": 90,
+  "FOC-HRB": 250,
+  "FOC-KIY": 165,
+  "FOC-LHW": 120,
+  "FOC-NGB": 65,
+  "FOC-NNG": 155,
+  "FOC-TAO": 130,
+  "FOC-TNA": 135,
+  "FOC-TPE": 70,
+  "FOC-TYN": 215,
+  "FOC-URC": 120,
+  "HAK-BKK": 130,
+  "HAK-CGO": 200,
+  "HAK-DLC": 340,
+  "HAK-DMK": 130,
+  "HAK-FOC": 165,
+  "HAK-HET": 120,
+  "HAK-HFE": 205,
+  "HAK-HKG": 85,
+  "HAK-HRB": 380,
+  "HAK-KIY": 110,
+  "HAK-LHW": 265,
+  "HAK-NGB": 200,
+  "HAK-NNG": 55,
+  "HAK-TAO": 320,
+  "HAK-TNA": 310,
+  "HAK-TPE": 120,
+  "HAK-TYN": 250,
+  "HAK-URC": 340,
+  "HET-BKK": 120,
+  "HET-CGO": 230,
+  "HET-DLC": 200,
+  "HET-DMK": 120,
+  "HET-FOC": 120,
+  "HET-HAK": 120,
+  "HET-HFE": 120,
+  "HET-HKG": 250,
+  "HET-HRB": 280,
+  "HET-KIY": 120,
+  "HET-LHW": 120,
+  "HET-NGB": 120,
+  "HET-NNG": 280,
+  "HET-TAO": 215,
+  "HET-TNA": 210,
+  "HET-TPE": 120,
+  "HET-TYN": 160,
+  "HET-URC": 120,
+  "HFE-BKK": 120,
+  "HFE-CGO": 75,
+  "HFE-DLC": 165,
+  "HFE-DMK": 120,
+  "HFE-FOC": 115,
+  "HFE-HAK": 205,
+  "HFE-HET": 120,
+  "HFE-HKG": 155,
+  "HFE-HRB": 215,
+  "HFE-KIY": 155,
+  "HFE-LHW": 120,
+  "HFE-NGB": 75,
+  "HFE-NNG": 195,
+  "HFE-TAO": 115,
+  "HFE-TNA": 110,
+  "HFE-TPE": 115,
+  "HFE-TYN": 150,
+  "HFE-URC": 120,
+  "HKG-BKK": 120,
+  "HKG-CGO": 155,
+  "HKG-DLC": 225,
+  "HKG-DMK": 120,
+  "HKG-DYG": 100,
+  "HKG-FOC": 90,
+  "HKG-HAK": 85,
+  "HKG-HET": 250,
+  "HKG-HFE": 155,
+  "HKG-HRB": 290,
+  "HKG-KHG": 120,
+  "HKG-KIY": 110,
+  "HKG-LHW": 240,
+  "HKG-LZY": 120,
+  "HKG-NGB": 130,
+  "HKG-NNG": 85,
+  "HKG-TAO": 195,
+  "HKG-TNA": 190,
+  "HKG-TPE": 120,
+  "HKG-TYN": 200,
+  "HKG-URC": 340,
+  "HKG-WEH": 220,
+  "HRB-BKK": 120,
+  "HRB-CGO": 230,
+  "HRB-DLC": 70,
+  "HRB-DMK": 120,
+  "HRB-FOC": 250,
+  "HRB-HAK": 380,
+  "HRB-HET": 280,
+  "HRB-HFE": 215,
+  "HRB-HKG": 290,
+  "HRB-KIY": 355,
+  "HRB-LHW": 120,
+  "HRB-NGB": 220,
+  "HRB-NNG": 360,
+  "HRB-TAO": 125,
+  "HRB-TNA": 120,
+  "HRB-TPE": 240,
+  "HRB-TYN": 240,
+  "HRB-URC": 320,
+  "KHG-BKK": 120,
+  "KHG-HKG": 120,
+  "KHG-TPE": 120,
+  "KIY-BKK": 110,
+  "KIY-CGO": 165,
+  "KIY-DLC": 305,
+  "KIY-DMK": 110,
+  "KIY-FOC": 165,
+  "KIY-HAK": 110,
+  "KIY-HET": 120,
+  "KIY-HFE": 155,
+  "KIY-HKG": 110,
+  "KIY-HRB": 355,
+  "KIY-LHW": 120,
+  "KIY-NGB": 175,
+  "KIY-NNG": 60,
+  "KIY-TAO": 285,
+  "KIY-TNA": 280,
+  "KIY-TPE": 120,
+  "KIY-TYN": 185,
+  "KIY-URC": 120,
+  "LHW-BKK": 120,
+  "LHW-CGO": 190,
+  "LHW-DLC": 300,
+  "LHW-DMK": 120,
+  "LHW-FOC": 120,
+  "LHW-HAK": 265,
+  "LHW-HET": 120,
+  "LHW-HFE": 120,
+  "LHW-HKG": 240,
+  "LHW-HRB": 120,
+  "LHW-KIY": 120,
+  "LHW-NGB": 120,
+  "LHW-NNG": 220,
+  "LHW-TAO": 240,
+  "LHW-TNA": 120,
+  "LHW-TPE": 120,
+  "LHW-TYN": 120,
+  "LHW-URC": 120,
+  "LZY-BKK": 120,
+  "LZY-HKG": 120,
+  "LZY-TPE": 120,
+  "NGB-BKK": 120,
+  "NGB-CGO": 130,
+  "NGB-DLC": 170,
+  "NGB-DMK": 120,
+  "NGB-FOC": 65,
+  "NGB-HAK": 200,
+  "NGB-HET": 120,
+  "NGB-HFE": 75,
+  "NGB-HKG": 130,
+  "NGB-HRB": 220,
+  "NGB-KIY": 175,
+  "NGB-LHW": 120,
+  "NGB-NNG": 175,
+  "NGB-TAO": 100,
+  "NGB-TNA": 105,
+  "NGB-TPE": 90,
+  "NGB-TYN": 185,
+  "NGB-URC": 120,
+  "NNG-BKK": 135,
+  "NNG-CGO": 180,
+  "NNG-DLC": 310,
+  "NNG-DMK": 135,
+  "NNG-FOC": 155,
+  "NNG-HAK": 55,
+  "NNG-HET": 280,
+  "NNG-HFE": 195,
+  "NNG-HKG": 85,
+  "NNG-HRB": 360,
+  "NNG-KIY": 60,
+  "NNG-LHW": 220,
+  "NNG-NGB": 175,
+  "NNG-TAO": 290,
+  "NNG-TNA": 285,
+  "NNG-TPE": 115,
+  "NNG-TYN": 220,
+  "NNG-URC": 285,
+  "TAO-BKK": 120,
+  "TAO-CGO": 120,
+  "TAO-DLC": 75,
+  "TAO-DMK": 120,
+  "TAO-FOC": 130,
+  "TAO-HAK": 320,
+  "TAO-HET": 215,
+  "TAO-HFE": 115,
+  "TAO-HKG": 195,
+  "TAO-HRB": 125,
+  "TAO-KIY": 285,
+  "TAO-LHW": 240,
+  "TAO-NGB": 100,
+  "TAO-NNG": 290,
+  "TAO-TNA": 60,
+  "TAO-TPE": 130,
+  "TAO-TYN": 160,
+  "TAO-URC": 330,
+  "TNA-BKK": 120,
+  "TNA-CGO": 100,
+  "TNA-DLC": 70,
+  "TNA-DMK": 120,
+  "TNA-FOC": 135,
+  "TNA-HAK": 310,
+  "TNA-HET": 210,
+  "TNA-HFE": 110,
+  "TNA-HKG": 190,
+  "TNA-HRB": 120,
+  "TNA-KIY": 280,
+  "TNA-LHW": 120,
+  "TNA-NGB": 105,
+  "TNA-NNG": 285,
+  "TNA-TAO": 60,
+  "TNA-TPE": 155,
+  "TNA-TYN": 155,
+  "TNA-URC": 120,
+  "TPE-BKK": 120,
+  "TPE-CGO": 160,
+  "TPE-DLC": 200,
+  "TPE-DMK": 120,
+  "TPE-DYG": 165,
+  "TPE-FOC": 70,
+  "TPE-HAK": 120,
+  "TPE-HET": 120,
+  "TPE-HFE": 115,
+  "TPE-HKG": 120,
+  "TPE-HRB": 240,
+  "TPE-KHG": 120,
+  "TPE-KIY": 120,
+  "TPE-LHW": 120,
+  "TPE-LZY": 120,
+  "TPE-NGB": 90,
+  "TPE-NNG": 115,
+  "TPE-TAO": 130,
+  "TPE-TNA": 155,
+  "TPE-TYN": 200,
+  "TPE-URC": 120,
+  "TPE-WEH": 120,
+  "TYN-BKK": 120,
+  "TYN-CGO": 90,
+  "TYN-DLC": 165,
+  "TYN-DMK": 120,
+  "TYN-FOC": 215,
+  "TYN-HAK": 250,
+  "TYN-HET": 160,
+  "TYN-HFE": 150,
+  "TYN-HKG": 200,
+  "TYN-HRB": 240,
+  "TYN-KIY": 185,
+  "TYN-LHW": 120,
+  "TYN-NGB": 185,
+  "TYN-NNG": 220,
+  "TYN-TAO": 160,
+  "TYN-TNA": 155,
+  "TYN-TPE": 200,
+  "TYN-URC": 210,
+  "URC-BKK": 120,
+  "URC-CGO": 260,
+  "URC-DLC": 320,
+  "URC-DMK": 120,
+  "URC-FOC": 120,
+  "URC-HAK": 340,
+  "URC-HET": 120,
+  "URC-HFE": 120,
+  "URC-HKG": 340,
+  "URC-HRB": 320,
+  "URC-KIY": 120,
+  "URC-LHW": 120,
+  "URC-NGB": 120,
+  "URC-NNG": 285,
+  "URC-TAO": 330,
+  "URC-TNA": 120,
+  "URC-TPE": 120,
+  "URC-TYN": 210,
+  "WEH-BKK": 120,
+  "WEH-HKG": 220,
+  "WEH-TPE": 120,
+};
+function getFT(dep,arr){ return FT[dep+"-"+arr]||FT[arr+"-"+dep]||120; }
+
+// ════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════
+let f1=[],f2=[],cs1=[],cs2=[],sel1=null,sel2=null;
+let curM=6,curHour=15,K=60,V=800;
+let actOpen=false;
+
+// ════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════
+function init(){
+  // Fill day selector
+  const dSel=document.getElementById('selDay');
+  for(let i=1;i<=31;i++){const o=document.createElement('option');o.value=i;o.textContent=i+'日';if(i===15)o.selected=true;dSel.appendChild(o);}
+  // Fill airport selectors
+  ['dep1','arr1','dep2','arr2'].forEach(id=>{
+    const s=document.getElementById(id);
+    s.innerHTML='<option value="">请选择城市</option>';
+    const grp={};
+    Object.values(AIRPORTS).forEach(a=>{if(!grp[a.city])grp[a.city]=[];grp[a.city].push(a);});
+    Object.keys(grp).sort().forEach(city=>{
+      const og=document.createElement('optgroup');og.label=city;
+      grp[city].forEach(a=>{const o=document.createElement('option');o.value=a.code;o.textContent=`${a.n} (${a.code})`;og.appendChild(o);});
+      s.appendChild(og);
+    });
+  });
+  // Defaults
+  const now=new Date();
+  document.getElementById('selMonth').value=now.getMonth()+1;
+  document.getElementById('dep1').value='PEK';
+  document.getElementById('arr1').value='SHA';
+  document.getElementById('dep2').value='SHA';
+  document.getElementById('arr2').value='SZX';
+  onDateChange();
+  loadFlights(1);loadFlights(2);
+}
+
+// ════════════════════════════════════════════════════════
+// DATE
+// ════════════════════════════════════════════════════════
+function onDateChange(){
+  curM=parseInt(document.getElementById('selMonth').value)-1;
+  const ot=MONTHLY_ONTIME[curM],mu=MONTHLY_MU[curM];
+  const seas=MONTH_SEASON[curM],scn=MONTH_CN[curM];
+  // Hero KPIs
+  const kpiM=document.getElementById('kpi_month');
+  if(kpiM){kpiM.textContent=(ot*100).toFixed(1)+'%';kpiM.style.color=ot>0.93?'var(--green-d)':ot>0.88?'var(--orange-d)':'var(--red-d)';}
+  const kpiMu=document.getElementById('kpi_mu');
+  if(kpiMu){kpiMu.textContent=mu.toFixed(1)+'min';kpiMu.style.color=mu<5?'var(--green-d)':mu<10?'var(--orange-d)':'var(--red-d)';}
+  // Chip
+  const chip=document.getElementById('ctxChip');
+  if(chip){
+    const cls={winter:'ctx-win',spring:'ctx-spr',rainy:'ctx-rain',summer:'ctx-sum',autumn:'ctx-spr'};
+    chip.className='ctx-chip '+(cls[seas]||'ctx-win');
+    chip.textContent=scn+' · '+MONTH_RISK[curM]+'风险';
+  }
+  const stat=document.getElementById('ctxStat');
+  if(stat)stat.innerHTML=`正常率 <strong>${(ot*100).toFixed(1)}%</strong> · 均值延误 <strong>${mu.toFixed(1)}min</strong>`;
+  // Re-render tables
+  if(f1.length) renderTable(1);
+  if(f2.length) renderTable(2);
+  runActuarial();
+}
+
+// ════════════════════════════════════════════════════════
+// FLIGHT GENERATION
+// ════════════════════════════════════════════════════════
+function getFare(dep,arr,ft,isIntl){
+  const bands=isIntl?[1499,1799,2199,2699,3299,3999]:
+    ft<90?[299,399,459,519,599]:ft<180?[499,599,699,799,899,1099]:
+    ft<240?[799,899,1099,1299,1499]:[ 1099,1299,1599,1999,2299];
+  return Math.round(bands[Math.floor(Math.random()*bands.length)]*(0.82+Math.random()*.40)/10)*10;
+}
+function m2t(m){const h=Math.floor(m/60)%24,mn=m%60,nd=Math.floor(m/60)>=24?'+1':'';return`${String(h).padStart(2,'0')}:${String(mn).padStart(2,'0')}${nd}`;}
+
+function genFlights(depCode,arrCode){
+  if(!depCode||!arrCode||depCode===arrCode) return [];
+  const dA=AIRPORTS[depCode],aA=AIRPORTS[arrCode];
+  if(!dA||!aA||dA.city===aA.city) return [];
+  const key=depCode+"-"+arrCode,rk=arrCode+"-"+depCode;
+  let daily=RD[key]||RD[rk]||0;
+  if(!daily){if(dA.tier<=2&&aA.tier<=2)daily=6;else if(dA.tier<=3&&aA.tier<=3)daily=4;else daily=2;}
+  const airlines=RA[key]||RA[rk]||["CA","MU","CZ"];
+  const ft=getFT(depCode,arrCode);
+  const isIntl=!!(dA.intl&&aA.intl)||["NRT","ICN","HKG","TPE","BKK","DMK"].some(x=>depCode===x||arrCode===x);
+  const interval=Math.max(18,Math.floor(1380/daily));
+  const ot=getRO(depCode,arrCode,curM);
+  const muH=getDelayMu(depCode,curM);
+  const sig=getDelaySig(depCode,curM);
+  const res=[];
+  for(let i=0;i<daily;i++){
+    const dm=Math.max(360,Math.min(1410,360+i*interval+Math.floor(Math.random()*14-7)));
+    const al=airlines[i%airlines.length];
+    const alD=AIRLINES[al]||{n:al,ot:0.91};
+    const fn=al+String(Math.floor(1000+Math.random()*8999)).slice(0,4);
+    res.push({id:fn+'_'+i,fn,al,aln:alD.n,depCode,arrCode,depMin:dm,arrMin:dm+ft,ft,
+      dT:getTerminal(depCode,al),aT:getTerminal(arrCode,al),
+      fare:getFare(depCode,arrCode,ft,isIntl),ontime:ot,mu:muH,sig,isIntl,isCS:false});
+  }
+  return res.sort((a,b)=>a.depMin-b.depMin);
+}
+function getDelayMu(depCode,m){
+  const ap=AIRPORTS[depCode];
+  const baseMu=ap?ap.mu:10;
+  const monthScale=MONTHLY_MU[m]/5.0;
+  const hourScale=1+(0.91-(HOURLY_ONTIME[curHour]||0.91))*3;
+  return baseMu*monthScale*hourScale;
+}
+function getDelaySig(depCode,m){
+  const ap=AIRPORTS[depCode];
+  return (ap?ap.sig:18)*MONTHLY_SIG_RATIO[m]/1.75;
+}
+
+// ════════════════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════════════════
+function loadFlights(leg){
+  const dep=document.getElementById('dep'+leg).value;
+  const arr=document.getElementById('arr'+leg).value;
+  const fl=genFlights(dep,arr);
+  const csFl=fl.length?genCodeshareFlights(fl,dep,arr):[];
+  if(leg===1){f1=fl;cs1=csFl;}else{f2=fl;cs2=csFl;}
+  const tb=document.getElementById('tab'+leg+'bar');
+  if(tb) tb.style.display=fl.length?'flex':'none';
+  const cnt=document.getElementById('tb'+leg+'cnt');
+  if(cnt) cnt.textContent=fl.length?`(${fl.length})`:'' ;
+  renderTable(leg);
+  renderCSTable(leg);
+  updateTransfer();
+}
+function syncAndLoad(leg){
+  if(leg===1){
+    const arr=document.getElementById('arr1').value;
+    if(arr) document.getElementById('dep2').value=arr;
+    loadFlights(1);loadFlights(2);
+  }else loadFlights(2);
+}
+
+function renderTable(leg){
+  const fl=leg===1?f1:f2;
+  const sel=leg===1?sel1:sel2;
+  const tb=document.getElementById('fb'+leg);
+  if(!fl.length){tb.innerHTML=`<tr><td colspan="10" class="no-fl">暂无航班数据</td></tr>`;return;}
+  tb.innerHTML=fl.map(f=>{
+    const isSel=sel&&sel.id===f.id;
+    const otCls=f.ontime>=0.92?'ot-hi':f.ontime>=0.87?'ot-md':'ot-lo';
+    const muCls=f.mu<5?'mu-lo':f.mu<12?'mu-md':'mu-hi';
+    return`<tr class="${isSel?'sel':''}" onclick="selFlight(${leg},'${f.id}',false)">
+      <td><div class="fn">${f.fn}</div></td>
+      <td><div class="al-name">${f.aln}</div></td>
+      <td><div class="t-time">${m2t(f.depMin)}</div></td>
+      <td><div class="t-time">${m2t(f.arrMin)}</div></td>
+      <td><div class="t-dur">${f.ft}min</div></td>
+      <td><span class="trm-badge">${f.dT}→${f.aT}</span></td>
+      <td><div class="price">¥${f.fare}</div></td>
+      <td><span class="ot-pill ${otCls}">${(f.ontime*100).toFixed(1)}%</span></td>
+      <td><span class="mu-chip ${muCls}">μ=${f.mu.toFixed(0)}m</span></td>
+      <td><button class="sel-btn" onclick="event.stopPropagation();selFlight(${leg},'${f.id}',false)">选择</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderCSTable(leg){
+  const csFl=leg===1?cs1:cs2;
+  const sel=leg===1?sel1:sel2;
+  const tb=document.getElementById('fb'+leg+'cs');
+  if(!csFl.length){tb.innerHTML=`<tr><td colspan="10" class="no-fl">该路线暂无共享航班记录</td></tr>`;return;}
+  tb.innerHTML=csFl.map(f=>{
+    const isSel=sel&&sel.id===f.id;
+    const otCls=f.ontime>=0.92?'ot-hi':f.ontime>=0.87?'ot-md':'ot-lo';
+    return`<tr class="${isSel?'sel':''}" onclick="selFlight(${leg},'${f.id}',true)">
+      <td><div class="fn cs">${f.fn} <span class="cs-tag">共享</span></div></td>
+      <td><div class="al-name">${f.aln}<br><span style="font-size:10px;color:var(--muted)">运营：${f.operatedName}</span></div></td>
+      <td><div class="t-time">${m2t(f.depMin)}</div></td>
+      <td><div class="t-time">${m2t(f.arrMin)}</div></td>
+      <td><div class="t-dur">${f.ft}min</div></td>
+      <td><span class="trm-badge">${f.dT}→${f.aT}</span></td>
+      <td><div class="price">¥${f.fare}</div></td>
+      <td><span class="ot-pill ${otCls}">${(f.ontime*100).toFixed(1)}%</span></td>
+      <td><div style="font-size:10.5px;color:var(--muted)">${f.csNote||''}</div></td>
+      <td><button class="sel-btn" onclick="event.stopPropagation();selFlight(${leg},'${f.id}',true)">选择</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function showLegTab(leg,tab){
+  document.getElementById('tc'+leg+'a').style.display=tab==='a'?'block':'none';
+  document.getElementById('tc'+leg+'b').style.display=tab==='b'?'block':'none';
+  document.getElementById('tb'+leg+'a').className='tab-btn'+(tab==='a'?' active':'');
+  document.getElementById('tb'+leg+'b').className='tab-btn'+(tab==='b'?' active':'');
+}
+
+function selFlight(leg,id,isCS){
+  const list=isCS?(leg===1?cs1:cs2):(leg===1?f1:f2);
+  const f=list.find(x=>x.id===id);if(!f)return;
+  if(leg===1)sel1=f;else sel2=f;
+  renderTable(leg);renderCSTable(leg);
+  updateTransfer();updateSelSum();updateSteps();
+}
+
+function updateTransfer(){
+  const wrap=document.getElementById('txWrap');
+  if(!sel1||!sel2){wrap.style.display='none';return;}
+  wrap.style.display='block';
+  const T=sel2.depMin-sel1.arrMin;
+  const W=getW(sel1.arrCode,sel2.depCode);
+  document.getElementById('txTime').textContent=T+' min';
+  document.getElementById('txAp1').textContent=`${AIRPORTS[sel1.arrCode]?.n||sel1.arrCode} · ${sel1.aT}`;
+  document.getElementById('txAp2').textContent=`${AIRPORTS[sel2.depCode]?.n||sel2.depCode} · ${sel2.dT}`;
+  const stEl=document.getElementById('txStatus');
+  if(T<0) stEl.innerHTML='<span class="s-danger">⚠ 行程逻辑错误</span>';
+  else if(T<W) stEl.innerHTML=`<span class="s-danger">⚠ 衔接不足最短物理通勤 ${W}min</span>`;
+  else if(T<W+30) stEl.innerHTML=`<span class="s-tight">⚡ 衔接紧张，余量仅 ${T-W}min</span>`;
+  else stEl.innerHTML=`<span class="s-ok">✓ 衔接充裕，余量 ${T-W}min</span>`;
+  document.getElementById('wTip').textContent=`物理刚性通勤时间 W = ${W}min（${AIRPORTS[sel1.arrCode]?.n} → ${AIRPORTS[sel2.depCode]?.n} 全链路实测）`;
+  const Pticket=sel2.fare;
+  document.getElementById('vmTip').textContent=`风控上限 Vmax = 2 × ¥${Pticket} = ¥${Pticket*2}。超额部分触发惩罚系数 α = 1.8`;
+  runActuarial();
+}
+
+function updateSelSum(){
+  const el=document.getElementById('selSum');
+  const mk=(f,cls,n)=>f?`<div class="sfr"><div class="sfr-ic ${cls}">${n}</div><div class="sfr-info"><div class="sfr-fn">${f.fn}${f.isCS?` <span class="cs-tag">共享</span>`:''} · ${f.aln}</div><div class="sfr-rt">${AIRPORTS[f.depCode]?.city||f.depCode} → ${AIRPORTS[f.arrCode]?.city||f.arrCode} &nbsp; ${m2t(f.depMin)}→${m2t(f.arrMin)}</div></div><div class="sfr-px">¥${f.fare}</div></div>`:`<div class="sfr"><div class="sfr-ic ${cls}">${n}</div><div class="sfr-info"><div class="sfr-rt" style="color:var(--muted2)">待选择</div></div></div>`;
+  el.innerHTML=mk(sel1,'ic1','①')+mk(sel2,'ic2','②');
+}
+
+function updateSteps(){
+  const set=(id,cls)=>{const e=document.getElementById(id);if(e){e.className='step-num';if(cls)e.classList.add(cls);}};
+  set('sn1','done');
+  set('sn2',sel1?'done':'active');
+  set('sn3',sel2?'done':(sel1?'active':''));
+  set('sn4',sel1&&sel2?'active':'');
+}
+
+function updateK(v){K=parseInt(v);document.getElementById('vK').textContent=K;runActuarial();}
+function updateV(v){V=parseInt(v);document.getElementById('vV').textContent='¥'+V;runActuarial();}
+function onHourChange(){curHour=parseInt(document.getElementById('selHour').value);if(f1.length)renderTable(1);if(f2.length)renderTable(2);runActuarial();}
+
+function toggleActuarial(){
+  actOpen=!actOpen;
+  const body=document.getElementById('actBody');
+  const toggle=document.getElementById('actToggle');
+  body.className='act-body'+(actOpen?' open':'');
+  toggle.className='act-toggle'+(actOpen?' open':'');
+}
+
+// ════════════════════════════════════════════════════════
+// ACTUARIAL ENGINE — Patent Formula Implementation
+// ════════════════════════════════════════════════════════
+function normCDF(z){
+  const t=1/(1+0.2316419*Math.abs(z));
+  const d=0.39894228*Math.exp(-z*z/2);
+  const p=d*t*(0.3193815+t*(-0.3565638+t*(1.7814779+t*(-1.8212560+t*1.3302744))));
+  return z>0?1-p:p;
+}
+
+function runActuarial(){
+  if(!sel1||!sel2) return;
+  const log=[];
+  const T=sel2.depMin-sel1.arrMin;
+  const W=getW(sel1.arrCode,sel2.depCode);
+  const Pticket=sel2.fare;
+  const Vmax=2*Pticket;
+  const actualV=Math.min(V,Vmax);
+
+  log.push(`[S1] T=${T}min  K=${K}min  W=${W}min  月份=${curM+1}月`);
+
+  if(T<=0){setPremBox('pb-rej','N/A','行程逻辑无效','rej');return;}
+  if(T<W){
+    log.push(`[CB] 物理不可达 T(${T}) < W(${W})`);
+    setPremBox('pb-rej','N/A',`⚠ 衔接时间 ${T}min 小于最短通勤 ${W}min`,'rej');
+    renderActDetail(log,T,W,0,0,0,0,actualV,Pticket,0);return;
+  }
+
+  const TK=Math.max(T-K,0);
+  log.push(`[S1] 触发阈值 T̂=max(T-K,0)=max(${T}-${K},0)=${TK}min`);
+  if(K>=T) log.push(`[WARN] K≥T → 旅客设定安全余量大于整个衔接窗口，行权概率趋近1`);
+
+  const mu=getDelayMu(sel1.depCode,curM);
+  const sig=getDelaySig(sel1.depCode,curM);
+  const muBase=MONTHLY_MU[curM];
+  log.push(`[S2] 月度均值μ_base=${muBase.toFixed(1)}min  机场系数=${(AIRPORTS[sel1.depCode]?.mu||10).toFixed(1)}`);
+  log.push(`[S2] 时段正常率=${((HOURLY_ONTIME[curHour]||0.91)*100).toFixed(1)}%  时段修正后μ=${mu.toFixed(2)}min  σ=${sig.toFixed(2)}min`);
+
+  const z=sig>0?(TK-mu)/sig:0;
+  let Pfail=K>=T?0.995:Math.min(0.998,Math.max(0.003,1-normCDF(z)));
+  log.push(`[S3] z=(${TK}-${mu.toFixed(1)})/${sig.toFixed(1)}=${z.toFixed(3)}`);
+  log.push(`[S3] Pfail=1-Φ(${z.toFixed(3)})=${(Pfail*100).toFixed(2)}%`);
+
+  const theta=0.15,alpha=1.8;
+  let prem,pBase,pExtra;
+  if(actualV<=Pticket){
+    prem=actualV*Pfail*(1+theta);pBase=prem;pExtra=0;
+    log.push(`[S3] 线性段: ¥${actualV}×${(Pfail*100).toFixed(2)}%×1.15=¥${prem.toFixed(2)}`);
+  }else{
+    pBase=Pticket*Pfail*(1+theta);
+    pExtra=(actualV-Pticket)*Pfail*(1+theta)*alpha;
+    prem=pBase+pExtra;
+    log.push(`[S3] 超额段: Base=¥${pBase.toFixed(2)} Extra=¥${pExtra.toFixed(2)}`);
+  }
+  prem=Math.max(prem,4*(actualV/1000));
+  log.push(`[S3] 综合保费=¥${prem.toFixed(2)}`);
+
+  const cbTrip=MONTHLY_ONTIME[curM]<0.82||mu>28;
+  if(cbTrip) log.push(`[CB] ⚠ 动态断路器: 月度正常率${(MONTHLY_ONTIME[curM]*100).toFixed(1)}% 或μ=${mu.toFixed(1)}min 超阈，建议重新规划`);
+
+  // Render
+  const boxCls=Pfail>0.4?'pb-hi':Pfail<0.1?'pb-ok':'pb-mid';
+  const note=`${MONTH_CN[curM]}·${curM+1}月 · 行权概率 ${(Pfail*100).toFixed(1)}% · 保额 ¥${actualV}`;
+  setPremBox(boxCls,`¥${prem.toFixed(2)}`,note,'');
+
+  // Extra strips
+  let extra='';
+  if(V>Vmax) extra+=`<div class="warn-strip">⚠ 期望保额 ¥${V} 超过风控上限 ¥${Vmax}（2×票价），已自动截至 ¥${actualV}</div>`;
+  if(cbTrip) extra+=`<div class="rej-strip">⚡ ${curM+1}月运行压力极高，建议适当规划，注意延误风险</div>`;
+  document.getElementById('extraStrip').innerHTML=extra;
+
+  renderActDetail(log,T,W,TK,mu,sig,z,actualV,Pticket,Pfail,alpha,theta);
+}
+
+function setPremBox(cls,amt,note,mode){
+  const idle=mode==='rej';
+  document.getElementById('premBox').innerHTML=
+    `<div class="prem-box ${cls}">
+      <div class="prem-lbl">${idle?'拒绝承保':'应缴保费'}</div>
+      <div class="prem-amt">${amt}</div>
+      <div class="prem-note">${note}</div>
+    </div>`;
+}
+
+function renderActDetail(log,T,W,TK,mu,sig,z,V,Pticket,Pfail,alpha=1.8,theta=0.15){
+  // Month context
+  const m=curM;
+  document.getElementById('mctxBox').innerHTML=`
+    <div class="mctx-row"><span class="mk">全国正常率</span><span class="mv" style="color:${MONTHLY_ONTIME[m]>0.92?'var(--green-d)':MONTHLY_ONTIME[m]>0.87?'var(--orange-d)':'var(--red-d)'}">${(MONTHLY_ONTIME[m]*100).toFixed(1)}%</span></div>
+    <div class="mctx-row"><span class="mk">月度均值延误</span><span class="mv">${MONTHLY_MU[m].toFixed(1)} min</span></div>
+    <div class="mctx-row"><span class="mk">天气扰动强度</span><span class="mv">${(MONTHLY_WEATHER[m]*100).toFixed(0)}%</span></div>
+    <div class="mctx-row"><span class="mk">时段准点率</span><span class="mv">${((HOURLY_ONTIME[curHour]||0.91)*100).toFixed(1)}%</span></div>
+    <div class="mctx-row"><span class="mk">季节风险等级</span><span class="mv">${MONTH_RISK[m]}</span></div>
+    <div style="font-size:10px;color:var(--muted2);margin-top:6px;line-height:1.5">${MONTH_WARN[m]}</div>`;
+  // Breakdown
+  const rows=[
+    ['计划衔接窗口 T',T+'min',''],
+    ['安全余量 K',K+'min',''],
+    ['触发阈值 T-K',TK+'min',TK<=0?'d':TK<30?'w':'ok'],
+    ['月度均值延误 μ_base',MONTHLY_MU[m].toFixed(1)+'min',''],
+    ['时段修正后 μ',mu.toFixed(2)+'min',mu>15?'d':mu>8?'w':'ok'],
+    ['延误标准差 σ',sig.toFixed(2)+'min',''],
+    ['标准化值 z',(sig>0?(TK-mu)/sig:0).toFixed(3),z<0?'d':z<1?'w':'ok'],
+    ['行权概率 Pfail',(Pfail*100).toFixed(2)+'%',Pfail>0.3?'d':Pfail>0.15?'w':'ok'],
+    ['有效保额 V','¥'+V,''],
+    ['票面参考 Pticket','¥'+Pticket,''],
+    ['毛利系数 θ','15%',''],
+    ['超额惩罚 α',V>Pticket?alpha.toString():'1.0（未触发）',''],
+  ];
+  document.getElementById('bkdRows').innerHTML=rows.map(([k,v,c])=>
+    `<div class="bdr"><span class="bk">${k}</span><span class="bv${c?' '+c:''}">${v}</span></div>`
+  ).join('');
+  // Log
+  document.getElementById('logBox').innerHTML=log.map(l=>
+    l.startsWith('[CB]')||l.startsWith('[WARN]')?`<div class="lw">${l}</div>`:
+    l.startsWith('[S1]')?`<div class="ld">${l}</div>`:
+    l.startsWith('[RESULT]')?`<div class="le">${l}</div>`:`<div>${l}</div>`
+  ).join('');
+}
+
+function clearAll(){
+  sel1=null;sel2=null;f1=[];f2=[];cs1=[];cs2=[];
+  ['dep1','arr1','dep2','arr2'].forEach(id=>document.getElementById(id).value='');
+  ['fb1','fb2','fb1cs','fb2cs'].forEach(id=>document.getElementById(id).innerHTML=`<tr><td colspan="10" class="no-fl">请选择城市</td></tr>`);
+  ['tab1bar','tab2bar'].forEach(id=>document.getElementById(id).style.display='none');
+  document.getElementById('txWrap').style.display='none';
+  document.getElementById('selSum').innerHTML=`<div class="empty-sel"><div class="eico">✈️</div><div>请选择两程航班</div></div>`;
+  document.getElementById('premBox').innerHTML=`<div class="prem-box pb-idle"><div class="prem-lbl">应缴保费</div><div class="prem-amt" style="font-size:24px;color:var(--muted2)">—</div><div class="prem-note">选择两程航班后开始精算</div></div>`;
+  document.getElementById('extraStrip').innerHTML='';
+  updateSteps();
+}
+
+document.getElementById('arr1').addEventListener('change',function(){
+  const v=this.value;if(v)document.getElementById('dep2').value=v;loadFlights(2);
+});
+
+init();
+</script>
+</body>
+</html>

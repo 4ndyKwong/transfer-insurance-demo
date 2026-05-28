@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中转衔接险精算系统 · Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1d1d1f;--muted:#6e6e73;--muted2:#aeaeb2;
+  --blue:#0071e3;--bl:#e8f0fe;--bd:#0051a2;
+  --green:#1a7a2e;--gl:#e8fae8;
+  --bg:#f5f5f7;--s:#fff;--bdr:rgba(0,0,0,0.08);
+}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* HERO */
+.hero{background:linear-gradient(160deg,#fff 0%,#f0f4ff 100%);padding:72px 40px 60px;text-align:center;border-bottom:1px solid var(--bdr)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.patent-badge{background:var(--bl);color:var(--bd);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+h1{font-size:48px;font-weight:700;letter-spacing:-.03em;line-height:1.1;color:var(--ink);margin-bottom:16px;max-width:700px;margin-left:auto;margin-right:auto}
+h1 span{color:var(--blue)}
+.subtitle{font-size:18px;color:var(--muted);max-width:520px;margin:0 auto 36px;font-weight:400;line-height:1.6}
+.hero-tags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:48px}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--s);border:1px solid var(--bdr);border-radius:20px;padding:6px 14px;font-size:13px;color:var(--muted);font-weight:500}
+.tag-ico{font-size:14px}
+
+/* DEMO CARDS */
+.demos{max-width:960px;margin:0 auto;padding:60px 24px}
+.demos-title{text-align:center;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:32px}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:600px){.card-grid{grid-template-columns:1fr}}
+.demo-card{background:var(--s);border-radius:20px;border:1px solid var(--bdr);padding:32px;text-align:center;transition:all .25s;cursor:pointer;text-decoration:none;display:block;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.demo-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.1);border-color:rgba(0,113,227,.3)}
+.demo-card .ico{font-size:40px;margin-bottom:16px;display:block}
+.demo-card h2{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:8px;letter-spacing:-.01em}
+.demo-card p{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:24px}
+.demo-card .features{text-align:left;margin-bottom:24px}
+.demo-card .feat{font-size:12px;color:var(--muted);padding:4px 0;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--bdr)}
+.demo-card .feat:last-child{border-bottom:none}
+.demo-card .feat::before{content:"✓";color:var(--green);font-weight:700;flex-shrink:0}
+.btn{display:inline-block;background:var(--blue);color:#fff;border-radius:980px;padding:12px 28px;font-size:15px;font-weight:600;letter-spacing:.01em;transition:all .2s;text-decoration:none}
+.btn:hover{background:var(--bd);transform:scale(1.02)}
+.btn-outline{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.btn-outline:hover{background:var(--bl);transform:scale(1.02)}
+
+/* ABOUT */
+.about{background:var(--s);border-top:1px solid var(--bdr);padding:60px 24px}
+.about-inner{max-width:760px;margin:0 auto}
+.about-title{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:28px;text-align:center}
+.about-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:40px}
+@media(max-width:600px){.about-grid{grid-template-columns:1fr}}
+.about-item{text-align:center}
+.about-item .num{font-size:32px;font-weight:700;color:var(--blue);letter-spacing:-.02em;line-height:1}
+.about-item .lbl{font-size:12px;color:var(--muted);margin-top:4px}
+
+.tech-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:40px}
+.tech-chip{background:var(--bg);border:1px solid var(--bdr);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--ink2,#3a3a3c);font-weight:500}
+
+.author{text-align:center;padding:32px 24px;background:linear-gradient(135deg,#f0f4ff,#fff);border-radius:16px;border:1px solid rgba(0,113,227,.12)}
+.author-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+.author-name{font-size:20px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.author-desc{font-size:13px;color:var(--muted);line-height:1.6}
+.patent-info{display:inline-flex;align-items:center;gap:6px;background:var(--gl);color:var(--green);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;margin-top:12px}
+
+/* FOOTER */
+footer{text-align:center;padding:24px;font-size:12px;color:var(--muted2);border-top:1px solid var(--bdr)}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="eyebrow">
+    <span>✦ 概念验证 Demo</span>
+    <span class="patent-badge">专利申请中</span>
+  </div>
+  <h1>拼接机票<span>中转衔接险</span><br>精算系统</h1>
+  <p class="subtitle">基于双自由度二元期权定价模型，覆盖160个中国核心机场，实时精算中转延误风险保费</p>
+  <div class="hero-tags">
+    <span class="tag"><span class="tag-ico">📊</span>CAAC 2024-2025 真实数据</span>
+    <span class="tag"><span class="tag-ico">✈️</span>160机场 · 2000+航线</span>
+    <span class="tag"><span class="tag-ico">🧮</span>蒙特卡洛精算引擎</span>
+    <span class="tag"><span class="tag-ico">⚡</span>局部动态熔断机制</span>
+  </div>
+</div>
+
+<div class="demos">
+  <div class="demos-title">两个核心模块</div>
+  <div class="card-grid">
+
+    <a class="demo-card" href="sandbox.html">
+      <span class="ico">🛫</span>
+      <h2>机票购买 & 保费计算</h2>
+      <p>模拟旅客选择两段拼接航班，实时精算中转险保费的全流程交互界面</p>
+      <div class="features">
+        <div class="feat">160机场完整航班数据库</div>
+        <div class="feat">真实航站楼 & 共享航班数据</div>
+        <div class="feat">月份 & 时段动态延误修正</div>
+        <div class="feat">专利公式实时保费计算</div>
+        <div class="feat">K/V双自由度用户定制</div>
+      </div>
+      <span class="btn">打开沙盘 →</span>
+    </a>
+
+    <a class="demo-card" href="simulation.html">
+      <span class="ico">📈</span>
+      <h2>蒙特卡洛利润模拟</h2>
+      <p>从保险公司视角，模拟全年投保行为与损益，含压力测试和风险指标</p>
+      <div class="features">
+        <div class="feat">局部动态熔断（地区级）</div>
+        <div class="feat">真实中国天气模型（CMA数据）</div>
+        <div class="feat">对冲红利 Hedging Bonus 建模</div>
+        <div class="feat">浮存金 Float Income 显性化</div>
+        <div class="feat">Loss Ratio / Combined Ratio / VaR</div>
+      </div>
+      <span class="btn btn-outline">打开模拟 →</span>
+    </a>
+
+  </div>
+</div>
+
+<div class="about">
+  <div class="about-inner">
+    <div class="about-title">系统数据规模</div>
+    <div class="about-grid">
+      <div class="about-item"><div class="num">160</div><div class="lbl">核心机场<br>Tier1精确 + Tier2参数化</div></div>
+      <div class="about-item"><div class="num">2000+</div><div class="lbl">覆盖航线<br>基于真实日均班次</div></div>
+      <div class="about-item"><div class="num">440条</div><div class="lbl">逐航线历史准点率<br>CAAC 2024-2025</div></div>
+    </div>
+
+    <div class="tech-list">
+      <span class="tech-chip">二元期权定价</span>
+      <span class="tech-chip">正态分布 CDF</span>
+      <span class="tech-chip">蒙特卡洛模拟</span>
+      <span class="tech-chip">分段非线性保费</span>
+      <span class="tech-chip">局部熔断机制</span>
+      <span class="tech-chip">空间天气传导</span>
+      <span class="tech-chip">浮存金模型</span>
+      <span class="tech-chip">Loss Ratio / VaR / Sharpe</span>
+      <span class="tech-chip">CAAC 民航局数据</span>
+      <span class="tech-chip">CMA 气象局历史数据</span>
+    </div>
+
+    <div class="author">
+      <div class="author-label">项目作者</div>
+      <div class="author-name">独立开发 · 大一在读</div>
+      <div class="author-desc">
+        本项目由本人独立完成，包含精算模型设计、数据库构建、前端工程实现。<br>
+        欢迎来自保险科技、航旅平台的朋友交流反馈。
+      </div>
+      <div class="patent-info">✦ 发明专利申请中 · 受理号已取得</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  数据来源：民航局2024-2025年度航班运行效率报告 · 中国气象局历史数据<br>
+  本系统为概念验证Demo，实际产品须取得保险经营许可 · 仅供学术交流与行业探讨
+</footer>
+
+</body>
+</html>

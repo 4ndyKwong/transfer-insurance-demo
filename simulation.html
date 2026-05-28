@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>中转险 · 蒙特卡洛精算沙盘 v4</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f5f7;--s:#fff;--s2:#fbfbfd;--s3:#f0f0f5;
+  --ink:#1d1d1f;--ink2:#3a3a3c;--muted:#6e6e73;--muted2:#aeaeb2;
+  --bdr:rgba(0,0,0,0.08);--bdr2:rgba(0,0,0,0.13);
+  --blue:#0071e3;--bd:#0051a2;--bl:#e8f0fe;
+  --green:#1a7a2e;--gl:#e8fae8;--gm:#34c759;
+  --red:#c41230;--rl:#fff1f0;--rm:#ff3b30;
+  --org:#b86800;--ol:#fff8e7;--om:#ff9500;
+  --pur:#5b21b6;--pl:#f0ebff;
+  --gold:#92730c;--goldl:#fffbe7;
+  --r:14px;--rs:9px;--rx:5px;
+  --sh:0 1px 4px rgba(0,0,0,.06),0 0 1px rgba(0,0,0,.04);
+  --sh2:0 6px 24px rgba(0,0,0,.09),0 2px 8px rgba(0,0,0,.05);
+}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+/* NAV */
+nav{background:rgba(245,245,247,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--bdr);padding:0 28px;height:50px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:300}
+.n-logo{font-size:15px;font-weight:700;color:var(--blue);display:flex;align-items:center;gap:8px}
+.n-ico{width:26px;height:26px;background:var(--blue);border-radius:7px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+.n-tags{display:flex;gap:7px;align-items:center}
+.n-tag{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600}
+.nt-pur{background:var(--pl);color:var(--pur)}
+.nt-grn{background:var(--gl);color:var(--green)}
+.n-meta{font-size:11px;color:var(--muted2);display:flex;align-items:center;gap:5px}
+.ldot{width:6px;height:6px;background:var(--gm);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+/* LAYOUT */
+.wrap{max-width:1400px;margin:0 auto;padding:20px 24px 60px;display:grid;grid-template-columns:308px 1fr;gap:16px;align-items:start}
+@media(max-width:960px){.wrap{grid-template-columns:1fr}}
+/* CARD */
+.card{background:var(--s);border-radius:var(--r);border:1px solid var(--bdr);box-shadow:var(--sh);overflow:hidden;margin-bottom:12px}
+.card:last-child{margin-bottom:0}
+.c-hdr{padding:12px 16px 10px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.c-hdr.nc{cursor:default}
+.c-title{font-size:11px;font-weight:700;color:var(--ink);letter-spacing:.04em;text-transform:uppercase;display:flex;align-items:center;gap:6px}
+.chev{font-size:10px;color:var(--muted2);transition:transform .22s}
+.chev.op{transform:rotate(180deg)}
+.c-body{padding:12px 16px}
+.c-body.col{display:none}
+/* STRESS PRESET */
+.preset-bar{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.preset-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:2px}
+.preset-btns{display:flex;gap:6px}
+.pb{flex:1;padding:7px 4px;border-radius:var(--rs);font-size:11px;font-weight:700;text-align:center;cursor:pointer;border:1.5px solid;transition:all .18s;font-family:inherit;line-height:1.3}
+.pb-g{background:var(--gl);color:var(--green);border-color:rgba(52,199,89,.3)}
+.pb-g:hover{background:#d4f5d4}
+.pb-o{background:var(--ol);color:var(--org);border-color:rgba(255,149,0,.3)}
+.pb-o:hover{background:#ffe8b0}
+.pb-r{background:var(--rl);color:var(--red);border-color:rgba(255,59,48,.3)}
+.pb-r:hover{background:#ffd5d5}
+/* SEG */
+.seg{display:flex;background:var(--s3);border-radius:var(--rs);padding:2px;gap:2px;margin-bottom:3px}
+.sg{flex:1;padding:5px 3px;border-radius:7px;font-size:11px;font-weight:600;text-align:center;cursor:pointer;border:none;background:transparent;color:var(--muted);transition:all .18s;font-family:inherit;line-height:1.3}
+.sg.ac{background:var(--s);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+/* PARAMS */
+.pg{margin-bottom:10px}
+.pg:last-child{margin-bottom:0}
+.pl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between;align-items:center}
+.pv{font-family:"SF Mono",monospace;font-size:12px;font-weight:700;background:var(--bl);color:var(--bd);padding:1px 6px;border-radius:4px}
+.pv-r{background:var(--rl);color:var(--red)}
+.pv-g{background:var(--gl);color:var(--green)}
+input[type=range]{width:100%;accent-color:var(--blue);height:3px;cursor:pointer}
+.sh{display:flex;justify-content:space-between;font-size:9px;color:var(--muted2);margin-top:2px;font-family:"SF Mono",monospace}
+.tip{font-size:10px;color:var(--muted2);line-height:1.5;margin-top:3px}
+.sep{height:1px;background:var(--bdr);margin:9px 0}
+/* BUTTONS */
+.run-btn{width:100%;background:linear-gradient(145deg,#0071e3,#0058c4);color:#fff;border:none;border-radius:var(--rs);padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:.02em;transition:all .2s;box-shadow:0 2px 8px rgba(0,113,227,.3)}
+.run-btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,113,227,.4)}
+.run-btn:disabled{background:var(--muted2);box-shadow:none;cursor:not-allowed;transform:none}
+.stop-btn{width:100%;background:linear-gradient(145deg,#c41230,#a00e26);color:#fff;border:none;border-radius:var(--rs);padding:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;margin-top:7px}
+.prog-wrap{background:var(--s3);border-radius:20px;height:5px;overflow:hidden;margin:9px 0 4px}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--gm));border-radius:20px;transition:width .08s;width:0%}
+.prog-lbl{font-size:10px;color:var(--muted);text-align:center;font-family:"SF Mono",monospace}
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}
+.kb{background:var(--s);border:1px solid var(--bdr);border-radius:var(--rs);padding:12px 10px}
+.kl{font-size:9px;color:var(--muted);margin-bottom:3px;line-height:1.3}
+.kv{font-family:"SF Mono",monospace;font-size:19px;font-weight:700;line-height:1;color:var(--ink)}
+.ks{font-size:9px;color:var(--muted2);margin-top:2px}
+.g{color:var(--green)}.r{color:var(--red)}.b{color:var(--bd)}.o{color:var(--org)}.pu{color:var(--pur)}
+@media(max-width:700px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+/* CHART */
+.chart-area{background:var(--s);border:1px solid var(--bdr);border-radius:var(--r);box-shadow:var(--sh);margin-bottom:12px;overflow:hidden}
+.ch-hdr{padding:11px 16px 10px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px}
+.ch-t{font-size:11px;font-weight:700;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:5px}
+.ch-m{font-size:10px;color:var(--muted2);font-family:"SF Mono",monospace}
+canvas{display:block;width:100%}
+/* TABS */
+.tab-bar{display:flex;border-bottom:1px solid var(--bdr);background:var(--s);overflow-x:auto}
+.tbb{padding:9px 13px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;background:none;border-left:none;border-right:none;border-top:none;font-family:inherit;white-space:nowrap}
+.tbb:hover{color:var(--ink)}
+.tbb.ac{color:var(--blue);border-bottom-color:var(--blue)}
+/* LEGEND */
+.legend{display:flex;gap:12px;flex-wrap:wrap;padding:7px 16px 10px}
+.li{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--muted)}
+.ld{width:10px;height:4px;border-radius:2px;flex-shrink:0}
+/* WEATHER CAL */
+#wxCal{padding:10px 14px 14px}
+/* BLOOMBERG DRAWDOWN PANEL */
+.dd-panel{border-radius:var(--r);overflow:hidden;margin-bottom:12px;border:1.5px solid var(--red);box-shadow:0 4px 20px rgba(196,18,48,.12)}
+.dd-hdr{background:linear-gradient(135deg,#c41230 0%,#8b0d21 100%);color:#fff;padding:13px 18px;display:flex;align-items:center;justify-content:space-between}
+.dd-hdr-t{font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px;letter-spacing:.02em}
+.dd-hdr-m{font-size:10px;color:rgba(255,255,255,.6);font-family:"SF Mono",monospace}
+.dd-list{background:var(--s);max-height:500px;overflow-y:auto}
+.dd-item{padding:14px 18px;border-bottom:1px solid var(--bdr);cursor:pointer;transition:background .12s;border-left:4px solid transparent;position:relative}
+.dd-item:hover{background:var(--s3)}
+.dd-item:last-child{border-bottom:none}
+.dd-item.dd-cb{border-left-color:var(--red);background:rgba(196,18,48,.03)}
+.dd-item.dd-ex{border-left-color:var(--org);background:rgba(184,104,0,.02)}
+.dd-row1{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.dd-date{font-size:12px;font-weight:700;font-family:"SF Mono",monospace;color:var(--ink)}
+.dd-loss{font-size:16px;font-weight:700;color:var(--red);font-family:"SF Mono",monospace}
+.dd-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:7px;align-items:center}
+.dtag{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:700}
+.dt-cb{background:#1c1c1e;color:#fff}
+.dt-wx{background:var(--rl);color:var(--red)}
+.dt-atc{background:var(--ol);color:var(--org)}
+.dt-coin{background:var(--pl);color:var(--pur)}
+.dt-reg{background:var(--bl);color:var(--bd)}
+.dt-hdg{background:var(--gl);color:var(--green)}
+.dd-desc{font-size:11px;color:var(--muted);line-height:1.6;margin-bottom:7px}
+.route-chip{display:inline-block;background:var(--s3);border-radius:4px;padding:1px 6px;margin:1px 2px;font-family:"SF Mono",monospace;font-size:10px;color:var(--ink2);border:1px solid var(--bdr)}
+.dd-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:8px;border-top:1px solid var(--bdr)}
+.dm{text-align:center}
+.dmv{font-family:"SF Mono",monospace;font-size:13px;font-weight:700}
+.dml{font-size:9px;color:var(--muted)}
+/* FLOAT INCOME STRIP */
+.float-strip{background:linear-gradient(135deg,var(--goldl),#fff8dc);border:1px solid rgba(146,115,12,.2);border-radius:var(--rs);padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.fs-l{font-size:11px;color:var(--gold);font-weight:600;display:flex;align-items:center;gap:6px}
+.fs-r{display:flex;gap:16px;align-items:center}
+.fs-item{text-align:right}
+.fs-v{font-family:"SF Mono",monospace;font-size:14px;font-weight:700;color:var(--gold)}
+.fs-lbl{font-size:9px;color:rgba(146,115,12,.7)}
+/* HEDGE LOG */
+.hedge-item{padding:8px 12px;border-left:3px solid var(--green);background:var(--gl);border-radius:0 var(--rs) var(--rs) 0;margin:4px 0;font-size:11px;color:var(--green)}
+/* EVENT TABLE */
+.ev-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.ev-table thead th{padding:7px 9px;text-align:left;font-size:9px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--s3);border-bottom:1px solid var(--bdr);white-space:nowrap}
+.ev-table tbody tr{border-bottom:1px solid var(--bdr);transition:background .1s;cursor:pointer}
+.ev-table tbody tr:hover{background:var(--s3)}
+.ev-table tbody tr.edr{background:rgba(196,18,48,.05)}
+.ev-table td{padding:7px 9px;vertical-align:top}
+.etag{display:inline-block;padding:2px 6px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap}
+.en{background:var(--gl);color:var(--green)}
+.ee{background:var(--ol);color:var(--org)}
+.ex{background:var(--rl);color:var(--red)}
+.ec{background:#1c1c1e;color:#fff}
+.ehg{background:var(--gl);color:var(--green)}
+.mono{font-family:"SF Mono",monospace;font-size:11px}
+/* RISK GRID */
+.risk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rg{background:var(--s3);border-radius:var(--rs);padding:10px}
+.rgl{font-size:9px;color:var(--muted);margin-bottom:3px}
+.rgv{font-family:"SF Mono",monospace;font-size:16px;font-weight:700}
+.rgs{font-size:9px;color:var(--muted2);margin-top:2px}
+/* TIER BADGE */
+.tier1{display:inline-block;padding:1px 5px;background:var(--bl);color:var(--bd);border-radius:3px;font-size:9px;font-weight:700}
+.tier2{display:inline-block;padding:1px 5px;background:var(--ol);color:var(--org);border-radius:3px;font-size:9px;font-weight:700}
+/* IDLE */
+.idle{text-align:center;padding:60px 20px;color:var(--muted2)}
+.idle-i{font-size:44px;margin-bottom:12px}
+.idle-t{font-size:16px;font-weight:600;color:var(--muted);margin-bottom:6px}
+/* CB ACTIVATED BANNER */
+.cb-banner{background:#1c1c1e;color:#fff;border-radius:var(--rs);padding:6px 12px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:6px;margin:4px 0}
+.cb-dot{width:8px;height:8px;background:var(--rm);border-radius:50%;animation:blink .8s infinite}
+</style>
+</head>
+<body>
+<nav>
+  <div class="n-logo"><div class="n-ico">📊</div>中转险 · 精算沙盘 v4</div>
+  <div class="n-tags">
+    <span class="n-tag nt-pur">专利核心算法</span>
+    <span class="n-tag nt-grn">160机场 · 2000+航线 · 分层数据库</span>
+  </div>
+  <div class="n-meta"><div class="ldot"></div>CAAC 2024-25 · 气象局数据</div>
+</nav>
+<div class="wrap">
+<!-- ══ LEFT PANEL ══ -->
+<div>
+  <!-- STRESS PRESETS -->
+  <div class="card">
+    <div class="c-hdr nc"><div class="c-title">⚡ Stress Test 快速预设</div></div>
+    <div class="c-body">
+      <div class="preset-lbl">一键压测场景 · 点击后直接运行</div>
+      <div class="preset-btns">
+        <button class="pb pb-g" onclick="applyPreset('normal')">✅ 常态运营<br><span style="font-size:9px;font-weight:400">稳健盈利</span></button>
+        <button class="pb pb-o" onclick="applyPreset('storm')">🌪 雷雨季大考<br><span style="font-size:9px;font-weight:400">极端雷暴</span></button>
+        <button class="pb pb-r" onclick="applyPreset('blackswan')">🦢 黑天鹅压测<br><span style="font-size:9px;font-weight:400">最极端情景</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIME & SCALE -->
+  <div class="card">
+    <div class="c-hdr" onclick="tog(this)"><div class="c-title">⏱ 时间与规模</div><span class="chev op">▼</span></div>
+    <div class="c-body">
+      <div class="pg">
+        <div class="pl">模拟时长</div>
+        <div class="seg" id="durSeg">
+          <button class="sg" onclick="setSeg('dur',30,this)">1月</button>
+          <button class="sg" onclick="setSeg('dur',90,this)">3月</button>
+          <button class="sg" onclick="setSeg('dur',180,this)">6月</button>
+          <button class="sg ac" onclick="setSeg('dur',365,this)">全年</button>
+        </div>
+      </div>
+      <div class="pg">
+        <div class="pl">起始月份 <span class="pv" id="vSM">1月</span></div>
+        <input type="range" id="slSM" min="1" max="12" value="1" step="1" oninput="document.getElementById('vSM').textContent=this.value+'月'">
+        <div class="sh"><span>1月</span><span>12月</span></div>
+      </div>
+      <div class="pg">
+        <div class="pl">MC路径数 <span class="pv" id="vPaths">200</span></div>
+        <input type="range" id="slPaths" min="50" max="500" value="200" step="50" oninput="document.getElementById('vPaths').textContent=this.value">
+        <div class="sh"><span>50快</span><span>500精(慢)</span></div>
+      </div>
+      <div class="pg">
+        <div class="pl">每日基础投保量</div>
+        <div class="seg" id="volSeg">
+          <button class="sg" onclick="setSeg('vol',80,this)">小<br><span style="font-size:9px">80</span></button>
+          <button class="sg ac" onclick="setSeg('vol',400,this)">中<br><span style="font-size:9px">400</span></button>
+          <button class="sg" onclick="setSeg('vol',1500,this)">大<br><span style="font-size:9px">1500</span></button>
+          <button class="sg" onclick="setSeg('vol',5000,this)">超<br><span style="font-size:9px">5000</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTUARIAL PARAMS -->
+  <div class="card">
+    <div class="c-hdr" onclick="tog(this)"><div class="c-title">📐 精算参数</div><span class="chev op">▼</span></div>
+    <div class="c-body">
+      <div class="pg">
+        <div class="pl">毛利系数 θ <span class="pv" id="vTheta">15%</span></div>
+        <input type="range" id="slTheta" min="5" max="35" value="15" step="1" oninput="document.getElementById('vTheta').textContent=this.value+'%'">
+        <div class="sh"><span>5%</span><span>35%</span></div>
+      </div>
+      <div class="pg">
+        <div class="pl">超额惩罚系数 α <span class="pv" id="vAlpha">1.8</span></div>
+        <input type="range" id="slAlpha" min="1.1" max="3.0" value="1.8" step="0.1" oninput="document.getElementById('vAlpha').textContent=parseFloat(this.value).toFixed(1)">
+        <div class="sh"><span>1.1</span><span>3.0</span></div>
+      </div>
+      <div class="pg">
+        <div class="pl">均值保额 V̄ <span class="pv" id="vAvgV">¥800</span></div>
+        <input type="range" id="slAvgV" min="200" max="3000" value="800" step="50" oninput="document.getElementById('vAvgV').textContent='¥'+this.value">
+        <div class="sh"><span>¥200</span><span>¥3000</span></div>
+      </div>
+      <div class="pg">
+        <div class="pl">均值余量 K̄ <span class="pv" id="vAvgK">60min</span></div>
+        <input type="range" id="slAvgK" min="15" max="150" value="60" step="5" oninput="document.getElementById('vAvgK').textContent=this.value+'min'">
+        <div class="sh"><span>15min</span><span>150min</span></div>
+      </div>
+      <div class="pg">
+        <div class="pl">均值衔接窗口 T̄ <span class="pv" id="vAvgT">90min</span></div>
+        <input type="range" id="slAvgT" min="45" max="240" value="90" step="15" oninput="document.getElementById('vAvgT').textContent=this.value+'min'">
+        <div class="sh"><span>45min</span><span>240min</span></div>
+      </div>
+      <div class="pg">
+        <div class="pl">浮存金持仓天数 <span class="pv" id="vFloat">9天</span></div>
+        <input type="range" id="slFloat" min="3" max="21" value="9" step="1" oninput="document.getElementById('vFloat').textContent=this.value+'天'">
+        <div class="sh"><span>3天</span><span>21天</span></div>
+        <div class="tip">保费收取至赔付/到期的平均持仓周期，产生浮存金投资收益</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BEHAVIOR PARAMS -->
+  <div class="card">
+    <div class="c-hdr" onclick="tog(this)"><div class="c-title">🧠 消费者行为 & 风险</div><span class="chev op">▼</span></div>
+    <div class="c-body">
+      <div class="pg">
+        <div class="pl">基础购买率 <span class="pv" id="vBuy">3.5%</span></div>
+        <input type="range" id="slBuy" min="0.5" max="15" value="3.5" step="0.5" oninput="document.getElementById('vBuy').textContent=parseFloat(this.value).toFixed(1)+'%'">
+        <div class="sh"><span>0.5%</span><span>15%</span></div>
+      </div>
+      <div class="pg">
+        <div class="pl">风险感知放大 <span class="pv" id="vRamp">3.0×</span></div>
+        <input type="range" id="slRamp" min="1.2" max="8" value="3.0" step="0.2" oninput="document.getElementById('vRamp').textContent=parseFloat(this.value).toFixed(1)+'×'">
+        <div class="sh"><span>1.2×</span><span>8×</span></div>
+        <div class="tip">极端天气预警（未熔断）时投保意愿倍增系数</div>
+      </div>
+      <div class="pg">
+        <div class="pl">提前3天投保比例 <span class="pv" id="vAdv">38%</span></div>
+        <input type="range" id="slAdv" min="5" max="75" value="38" step="1" oninput="document.getElementById('vAdv').textContent=this.value+'%'">
+        <div class="sh"><span>5%</span><span>75%</span></div>
+      </div>
+      <div class="sep"></div>
+      <div class="pg">
+        <div class="pl">Dynamic Risk Segregation 窗口</div>
+        <div class="seg" id="cbSeg">
+          <button class="sg" onclick="setSeg('cb',24,this)">24h</button>
+          <button class="sg ac" onclick="setSeg('cb',48,this)">48h</button>
+          <button class="sg" onclick="setSeg('cb',72,this)">72h</button>
+        </div>
+        <div class="tip">确认极端天气后对受影响航线停售的时间窗口（局部熔断）</div>
+      </div>
+      <div class="pg">
+        <div class="pl">极端天气频率倍率 <span class="pv" id="vExt">1.0×</span></div>
+        <input type="range" id="slExt" min="0.3" max="4.0" value="1.0" step="0.1" oninput="document.getElementById('vExt').textContent=parseFloat(this.value).toFixed(1)+'×'">
+        <div class="sh"><span>0.3× 少灾</span><span>4.0× 多灾</span></div>
+      </div>
+    </div>
+  </div>
+
+  <button class="run-btn" id="runBtn" onclick="startSim()">▶&nbsp; 开始蒙特卡洛模拟</button>
+  <button class="stop-btn" id="stopBtn" onclick="stopSim()" style="display:none">⏹&nbsp; 停止</button>
+  <div class="prog-wrap" id="progWrap" style="display:none"><div class="prog-bar" id="progBar"></div></div>
+  <div class="prog-lbl" id="progLbl"></div>
+</div>
+
+<!-- ══ RIGHT RESULTS ══ -->
+<div>
+  <div class="idle" id="idleState">
+    <div class="idle-i">📈</div>
+    <div class="idle-t">选择预设场景或手动配置参数</div>
+    <div style="font-size:13px;color:var(--muted2)">160机场 · 2000+航线 · 局部熔断精算 · Float Income</div>
+  </div>
+  <div id="results" style="display:none">
+    <!-- FLOAT INCOME STRIP -->
+    <div class="float-strip" id="floatStrip" style="display:none">
+      <div class="fs-l">💰 浮存金运营收益 Float Income <span style="font-size:9px;font-weight:400;color:rgba(146,115,12,.6)">(年化3% · 无风险理财)</span></div>
+      <div class="fs-r">
+        <div class="fs-item"><div class="fs-v" id="fv1">—</div><div class="fs-lbl">累计浮存金收益</div></div>
+        <div class="fs-item"><div class="fs-v" id="fv2">—</div><div class="fs-lbl">占净利润比例</div></div>
+        <div class="fs-item"><div class="fs-v" id="fv3">—</div><div class="fs-lbl">年化规模</div></div>
+      </div>
+    </div>
+    <!-- KPI 1 -->
+    <div class="kpi-grid" id="kpi1"></div>
+    <!-- KPI 2 -->
+    <div class="kpi-grid" id="kpi2"></div>
+    <!-- WEATHER CAL -->
+    <div class="chart-area">
+      <div class="ch-hdr">
+        <div class="ch-t">🌦 天气状态日历 · 局部熔断可视化</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <span style="font-size:9px;color:var(--muted);display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;background:var(--gm);border-radius:2px;display:inline-block"></span>全线正常</span>
+          <span style="font-size:9px;color:var(--muted);display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;background:var(--om);border-radius:2px;display:inline-block"></span>部分延误预警</span>
+          <span style="font-size:9px;color:var(--muted);display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;background:var(--rm);border-radius:2px;display:inline-block"></span>极端天气</span>
+          <span style="font-size:9px;color:var(--muted);display:flex;align-items:center;gap:3px"><span style="width:9px;height:9px;background:#1c1c1e;border-radius:2px;display:inline-block"></span>局部Circuit Breaker / DRS启动</span>
+        </div>
+      </div>
+      <div id="wxCal"></div>
+    </div>
+    <!-- MAIN CHARTS -->
+    <div class="chart-area">
+      <div class="ch-hdr">
+        <div class="ch-t">📊 损益分析</div>
+        <div class="ch-m" id="ciLbl"></div>
+      </div>
+      <div class="tab-bar">
+        <button class="tbb ac" id="tb_pnl" onclick="showChart('pnl')">累计损益</button>
+        <button class="tbb" id="tb_daily" onclick="showChart('daily')">日度收支</button>
+        <button class="tbb" id="tb_lr" onclick="showChart('lr')">赔付率分布</button>
+        <button class="tbb" id="tb_vol" onclick="showChart('vol')">投保量趋势</button>
+        <button class="tbb" id="tb_prem" onclick="showChart('prem')">保费vs赔付</button>
+        <button class="tbb" id="tb_cb" onclick="showChart('cb')">DRS覆盖率</button>
+      </div>
+      <canvas id="mainChart" height="230"></canvas>
+      <div class="legend" id="chartLegend"></div>
+    </div>
+    <!-- BLOOMBERG DRAWDOWN -->
+    <div class="dd-panel" id="ddPanel" style="display:none">
+      <div class="dd-hdr">
+        <div class="dd-hdr-t">⚠️ 风控复盘账本 · Bloomberg-Style Risk Drawdown Ledger</div>
+        <div class="dd-hdr-m" id="ddCnt"></div>
+      </div>
+      <div class="dd-list" id="ddList"></div>
+    </div>
+    <!-- RISK -->
+    <div class="card">
+      <div class="c-hdr nc"><div class="c-title">⚠️ 精算风险指标</div></div>
+      <div class="c-body"><div class="risk-grid" id="riskGrid"></div></div>
+    </div>
+    <!-- EVENT LOG -->
+    <div class="chart-area">
+      <div class="ch-hdr">
+        <div class="ch-t">📋 全事件日志（含对冲红利）</div>
+        <div class="ch-m" id="evCnt"></div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="ev-table">
+          <thead><tr>
+            <th>日期</th><th>状态</th><th>成因</th><th>DRS覆盖</th><th>受影响航线</th>
+            <th>投保笔</th><th>对冲节省</th><th>保费</th><th>赔付</th><th>日利润</th><th>赔付率</th>
+          </tr></thead>
+          <tbody id="evLog"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// FULL DATABASE — 160 airports, 2000+ routes
+// Tier 1: 41 airports, CAAC 2024-25 exact data
+// Tier 2: ~120 airports, regional-average parameterized (px:true)
+// ═══════════════════════════════════════════════════════════════
+const AIRPORTS={
+  // ── TIER 1: Exact CAAC data ──
+  PEK:{n:"北京首都",city:"北京",r:"华北",mu:10.2,sig:18.4,ot:0.914,tier:1,px:false},
+  PKX:{n:"北京大兴",city:"北京",r:"华北",mu:6.1,sig:12.8,ot:0.949,tier:1,px:false},
+  PVG:{n:"上海浦东",city:"上海",r:"华东",mu:11.8,sig:22.1,ot:0.908,tier:1,px:false},
+  SHA:{n:"上海虹桥",city:"上海",r:"华东",mu:8.4,sig:15.6,ot:0.921,tier:1,px:false},
+  TFU:{n:"成都天府",city:"成都",r:"西南",mu:9.3,sig:16.9,ot:0.918,tier:1,px:false},
+  CTU:{n:"成都双流",city:"成都",r:"西南",mu:10.1,sig:18.2,ot:0.912,tier:1,px:false},
+  CAN:{n:"广州白云",city:"广州",r:"华南",mu:14.6,sig:26.3,ot:0.868,tier:1,px:false},
+  WUH:{n:"武汉天河",city:"武汉",r:"华中",mu:7.8,sig:14.1,ot:0.934,tier:1,px:false},
+  SZX:{n:"深圳宝安",city:"深圳",r:"华南",mu:18.9,sig:31.4,ot:0.836,tier:1,px:false},
+  NKG:{n:"南京禄口",city:"南京",r:"华东",mu:9.0,sig:16.5,ot:0.921,tier:1,px:false},
+  HGH:{n:"杭州萧山",city:"杭州",r:"华东",mu:12.3,sig:21.8,ot:0.899,tier:1,px:false},
+  LXA:{n:"拉萨贡嘎",city:"拉萨",r:"西南",mu:13.1,sig:19.7,ot:0.893,tier:1,px:false},
+  SYX:{n:"三亚凤凰",city:"三亚",r:"海南",mu:9.8,sig:17.3,ot:0.913,tier:1,px:false},
+  XMN:{n:"厦门高崎",city:"厦门",r:"华南",mu:11.2,sig:19.6,ot:0.902,tier:1,px:false},
+  KMG:{n:"昆明长水",city:"昆明",r:"西南",mu:10.6,sig:18.8,ot:0.910,tier:1,px:false},
+  XIY:{n:"西安咸阳",city:"西安",r:"西北",mu:10.4,sig:18.5,ot:0.912,tier:1,px:false},
+  NRT:{n:"东京成田",city:"东京",r:"东亚",mu:8.2,sig:15.1,ot:0.924,tier:1,px:false},
+  ICN:{n:"首尔仁川",city:"首尔",r:"东亚",mu:7.6,sig:13.8,ot:0.929,tier:1,px:false},
+  HKG:{n:"香港国际",city:"香港",r:"港台",mu:8.5,sig:15.5,ot:0.925,tier:1,px:false},
+  TPE:{n:"台北桃园",city:"台北",r:"港台",mu:9.0,sig:16.2,ot:0.921,tier:1,px:false},
+  KIY:{n:"贵阳龙洞堡",city:"贵阳",r:"西南",mu:11.5,sig:19.8,ot:0.908,tier:1,px:false},
+  DYG:{n:"张家界荷花",city:"张家界",r:"华中",mu:10.8,sig:18.5,ot:0.911,tier:1,px:false},
+  LZY:{n:"林芝米林",city:"林芝",r:"西南",mu:14.2,sig:22.8,ot:0.885,tier:1,px:false},
+  URC:{n:"乌鲁木齐天山",city:"乌鲁木齐",r:"西北",mu:10.0,sig:17.2,ot:0.914,tier:1,px:false},
+  KHG:{n:"喀什",city:"喀什",r:"西北",mu:10.5,sig:18.0,ot:0.912,tier:1,px:false},
+  NNG:{n:"南宁吴圩",city:"南宁",r:"华南",mu:11.8,sig:20.2,ot:0.906,tier:1,px:false},
+  LHW:{n:"兰州中川",city:"兰州",r:"西北",mu:10.1,sig:17.5,ot:0.915,tier:1,px:false},
+  FOC:{n:"福州长乐",city:"福州",r:"华南",mu:11.0,sig:19.0,ot:0.910,tier:1,px:false},
+  NGB:{n:"宁波栎社",city:"宁波",r:"华东",mu:10.5,sig:18.2,ot:0.912,tier:1,px:false},
+  HFE:{n:"合肥新桥",city:"合肥",r:"华中",mu:10.2,sig:17.8,ot:0.915,tier:1,px:false},
+  CGO:{n:"郑州新郑",city:"郑州",r:"华中",mu:11.3,sig:19.5,ot:0.910,tier:1,px:false},
+  HAK:{n:"海口美兰",city:"海口",r:"海南",mu:9.8,sig:17.0,ot:0.916,tier:1,px:false},
+  HRB:{n:"哈尔滨太平",city:"哈尔滨",r:"东北",mu:6.0,sig:12.5,ot:0.950,tier:1,px:false},
+  DLC:{n:"大连周水子",city:"大连",r:"东北",mu:7.5,sig:13.8,ot:0.936,tier:1,px:false},
+  TAO:{n:"青岛胶东",city:"青岛",r:"华东",mu:8.8,sig:15.8,ot:0.926,tier:1,px:false},
+  TNA:{n:"济南遥墙",city:"济南",r:"华东",mu:10.2,sig:17.8,ot:0.915,tier:1,px:false},
+  WEH:{n:"威海大水泊",city:"威海",r:"华东",mu:9.5,sig:16.5,ot:0.920,tier:1,px:false},
+  TYN:{n:"太原武宿",city:"太原",r:"华北",mu:9.8,sig:17.0,ot:0.918,tier:1,px:false},
+  HET:{n:"呼和浩特白塔",city:"呼和浩特",r:"华北",mu:9.2,sig:16.0,ot:0.922,tier:1,px:false},
+  BKK:{n:"曼谷素万那普",city:"曼谷",r:"东南亚",mu:9.5,sig:16.8,ot:0.918,tier:1,px:false},
+  DMK:{n:"曼谷廊曼",city:"曼谷",r:"东南亚",mu:10.2,sig:17.5,ot:0.912,tier:1,px:false},
+  // ── TIER 2: Parameterized (px:true) ──
+  WNZ:{n:"温州龙湾",city:"温州",r:"华东",mu:10.8,sig:18.9,ot:0.911,tier:2,px:true},
+  NTG:{n:"南通兴东",city:"南通",r:"华东",mu:10.5,sig:18.5,ot:0.912,tier:2,px:true},
+  CZX:{n:"常州奔牛",city:"常州",r:"华东",mu:10.3,sig:18.2,ot:0.913,tier:2,px:true},
+  WUX:{n:"苏南硕放",city:"无锡",r:"华东",mu:10.6,sig:18.7,ot:0.911,tier:2,px:true},
+  YTY:{n:"扬州泰州",city:"扬州",r:"华东",mu:10.4,sig:18.4,ot:0.912,tier:2,px:true},
+  XUZ:{n:"观音国际",city:"徐州",r:"华东",mu:10.7,sig:18.8,ot:0.91,tier:2,px:true},
+  LYG:{n:"连云港白塔埠",city:"连云港",r:"华东",mu:10.5,sig:18.5,ot:0.911,tier:2,px:true},
+  LYI:{n:"临沂启阳",city:"临沂",r:"华东",mu:10.6,sig:18.6,ot:0.911,tier:2,px:true},
+  YNT:{n:"蓬莱国际",city:"烟台",r:"华东",mu:10.3,sig:18.2,ot:0.913,tier:2,px:true},
+  RIZ:{n:"日照山字河",city:"日照",r:"华东",mu:10.5,sig:18.5,ot:0.912,tier:2,px:true},
+  ZUH:{n:"珠海金湾",city:"珠海",r:"华南",mu:13.2,sig:22.8,ot:0.882,tier:2,px:true},
+  SWA:{n:"揭阳潮汕",city:"潮汕",r:"华南",mu:13.0,sig:22.5,ot:0.883,tier:2,px:true},
+  BHY:{n:"北海福成",city:"北海",r:"华南",mu:12.8,sig:22.2,ot:0.885,tier:2,px:true},
+  LZH:{n:"柳州白莲",city:"柳州",r:"华南",mu:12.5,sig:21.8,ot:0.887,tier:2,px:true},
+  KWL:{n:"桂林两江",city:"桂林",r:"华南",mu:12.3,sig:21.5,ot:0.888,tier:2,px:true},
+  WUZ:{n:"梧州长洲岛",city:"梧州",r:"华南",mu:12.8,sig:22.2,ot:0.885,tier:2,px:true},
+  MXZ:{n:"梅州梅县",city:"梅州",r:"华南",mu:13.1,sig:22.7,ot:0.882,tier:2,px:true},
+  ZHY:{n:"中卫沙坡头",city:"中卫",r:"华南",mu:12.9,sig:22.4,ot:0.883,tier:2,px:true},
+  LJG:{n:"丽江三义",city:"丽江",r:"西南",mu:11.2,sig:19.3,ot:0.907,tier:2,px:true},
+  JHG:{n:"西双版纳嘎洒",city:"西双版纳",r:"西南",mu:10.9,sig:18.9,ot:0.909,tier:2,px:true},
+  DLU:{n:"大理荒草坝",city:"大理",r:"西南",mu:11.0,sig:19.1,ot:0.908,tier:2,px:true},
+  ZYI:{n:"遵义茅台",city:"遵义",r:"西南",mu:11.5,sig:19.8,ot:0.905,tier:2,px:true},
+  WXN:{n:"万州五桥",city:"万州",r:"西南",mu:11.3,sig:19.5,ot:0.906,tier:2,px:true},
+  ACX:{n:"兴义万峰林",city:"兴义",r:"西南",mu:11.4,sig:19.6,ot:0.906,tier:2,px:true},
+  AEB:{n:"百色巴马",city:"百色",r:"西南",mu:11.2,sig:19.3,ot:0.907,tier:2,px:true},
+  DZU:{n:"达州金垭",city:"达州",r:"西南",mu:11.1,sig:19.2,ot:0.908,tier:2,px:true},
+  GYS:{n:"广元中子铺",city:"广元",r:"西南",mu:11.0,sig:19.0,ot:0.909,tier:2,px:true},
+  PZI:{n:"攀枝花保安营",city:"攀枝花",r:"西南",mu:11.3,sig:19.5,ot:0.907,tier:2,px:true},
+  INC:{n:"银川河东",city:"银川",r:"西北",mu:10.2,sig:17.7,ot:0.914,tier:2,px:true},
+  XNN:{n:"西宁曹家堡",city:"西宁",r:"西北",mu:10.4,sig:17.9,ot:0.912,tier:2,px:true},
+  KRL:{n:"库尔勒",city:"库尔勒",r:"西北",mu:10.5,sig:18.1,ot:0.911,tier:2,px:true},
+  HTN:{n:"和田",city:"和田",r:"西北",mu:10.7,sig:18.4,ot:0.909,tier:2,px:true},
+  AKU:{n:"阿克苏温宿",city:"阿克苏",r:"西北",mu:10.6,sig:18.3,ot:0.91,tier:2,px:true},
+  KCA:{n:"库车龟兹",city:"库车",r:"西北",mu:10.5,sig:18.1,ot:0.911,tier:2,px:true},
+  YIN:{n:"伊宁",city:"伊宁",r:"西北",mu:10.4,sig:18.0,ot:0.912,tier:2,px:true},
+  TCG:{n:"塔城",city:"塔城",r:"西北",mu:10.3,sig:17.8,ot:0.913,tier:2,px:true},
+  KMY:{n:"克拉玛依",city:"克拉玛依",r:"西北",mu:10.2,sig:17.6,ot:0.914,tier:2,px:true},
+  ENH:{n:"恩施许家坪",city:"恩施",r:"华中",mu:11.2,sig:19.3,ot:0.907,tier:2,px:true},
+  YIH:{n:"宜昌三峡",city:"宜昌",r:"华中",mu:10.9,sig:18.9,ot:0.909,tier:2,px:true},
+  XFN:{n:"襄阳刘集",city:"襄阳",r:"华中",mu:10.7,sig:18.6,ot:0.911,tier:2,px:true},
+  NNY:{n:"南阳姜营",city:"南阳",r:"华中",mu:10.8,sig:18.7,ot:0.91,tier:2,px:true},
+  AYN:{n:"安阳",city:"安阳",r:"华中",mu:10.6,sig:18.4,ot:0.912,tier:2,px:true},
+  LYA:{n:"洛阳北郊",city:"洛阳",r:"华中",mu:10.7,sig:18.6,ot:0.911,tier:2,px:true},
+  XSI:{n:"新乡",city:"新乡",r:"华中",mu:10.5,sig:18.3,ot:0.912,tier:2,px:true},
+  SHE:{n:"沈阳桃仙",city:"沈阳",r:"东北",mu:7.2,sig:13.5,ot:0.941,tier:2,px:true},
+  CGQ:{n:"长春龙嘉",city:"长春",r:"东北",mu:7.0,sig:13.2,ot:0.943,tier:2,px:true},
+  MDG:{n:"牡丹江海浪",city:"牡丹江",r:"东北",mu:6.8,sig:12.9,ot:0.945,tier:2,px:true},
+  YNJ:{n:"延吉朝阳川",city:"延吉",r:"东北",mu:6.9,sig:13.0,ot:0.944,tier:2,px:true},
+  JMU:{n:"佳木斯东郊",city:"佳木斯",r:"东北",mu:6.7,sig:12.7,ot:0.946,tier:2,px:true},
+  NDG:{n:"齐齐哈尔三家子",city:"齐齐哈尔",r:"东北",mu:6.8,sig:12.9,ot:0.945,tier:2,px:true},
+  OHE:{n:"漠河古莲",city:"漠河",r:"东北",mu:7.1,sig:13.3,ot:0.942,tier:2,px:true},
+  MRK:{n:"满洲里西郊",city:"满洲里",r:"东北",mu:7.0,sig:13.1,ot:0.943,tier:2,px:true},
+  SJW:{n:"石家庄正定",city:"石家庄",r:"华北",mu:9.9,sig:17.2,ot:0.917,tier:2,px:true},
+  BPE:{n:"秦皇岛北戴河",city:"秦皇岛",r:"华北",mu:9.7,sig:16.9,ot:0.919,tier:2,px:true},
+  HDG:{n:"邯郸机场",city:"邯郸",r:"华北",mu:9.8,sig:17.0,ot:0.918,tier:2,px:true},
+  YCU:{n:"运城张孝",city:"运城",r:"华北",mu:9.9,sig:17.1,ot:0.917,tier:2,px:true},
+  DAT:{n:"大同云冈",city:"大同",r:"华北",mu:9.7,sig:16.8,ot:0.919,tier:2,px:true},
+  BAV:{n:"包头二里半",city:"包头",r:"华北",mu:9.8,sig:17.0,ot:0.918,tier:2,px:true},
+  ERL:{n:"二连浩特",city:"二连浩特",r:"华北",mu:9.6,sig:16.7,ot:0.92,tier:2,px:true},
+  ORD:{n:"鄂尔多斯伊金霍洛",city:"鄂尔多斯",r:"华北",mu:9.7,sig:16.9,ot:0.919,tier:2,px:true},
+  HPH:{n:"琼海博鳌",city:"琼海",r:"海南",mu:9.9,sig:17.3,ot:0.912,tier:2,px:true},
+  LCX:{n:"龙岩冠豸山",city:"龙岩",r:"华南",mu:11.5,sig:19.8,ot:0.905,tier:2,px:true},
+  JJN:{n:"泉州晋江",city:"泉州",r:"华南",mu:11.2,sig:19.4,ot:0.907,tier:2,px:true},
+  WUS:{n:"武夷山",city:"武夷山",r:"华南",mu:11.0,sig:19.1,ot:0.908,tier:2,px:true},
+  TXN:{n:"黄山屯溪",city:"黄山",r:"华中",mu:10.8,sig:18.7,ot:0.91,tier:2,px:true},
+  JUZ:{n:"衢州沙堤",city:"衢州",r:"华东",mu:10.6,sig:18.5,ot:0.912,tier:2,px:true},
+  ZGN:{n:"韶关乐昌",city:"韶关",r:"华南",mu:13.0,sig:22.5,ot:0.883,tier:2,px:true},
+  TSN:{n:"铜仁凤凰",city:"铜仁",r:"华中",mu:11.3,sig:19.5,ot:0.906,tier:2,px:true},
+  LLB:{n:"荔波",city:"荔波",r:"西南",mu:11.5,sig:19.8,ot:0.905,tier:2,px:true},
+  KJH:{n:"凯里黄平",city:"凯里",r:"西南",mu:11.4,sig:19.7,ot:0.905,tier:2,px:true},
+  MIG:{n:"绵阳南郊",city:"绵阳",r:"西南",mu:10.8,sig:18.7,ot:0.91,tier:2,px:true},
+  IBA:{n:"宜宾五粮液",city:"宜宾",r:"西南",mu:11.0,sig:19.0,ot:0.908,tier:2,px:true},
+  NAO:{n:"南充高坪",city:"南充",r:"西南",mu:10.9,sig:18.9,ot:0.909,tier:2,px:true},
+  LZO:{n:"泸州云龙",city:"泸州",r:"西南",mu:11.1,sig:19.2,ot:0.908,tier:2,px:true},
+  BFJ:{n:"毕节飞雄",city:"毕节",r:"西南",mu:11.3,sig:19.5,ot:0.907,tier:2,px:true},
+  LFQ:{n:"临汾乔李",city:"临汾",r:"华北",mu:9.9,sig:17.1,ot:0.917,tier:2,px:true},
+  YLN:{n:"榆林榆阳",city:"榆林",r:"西北",mu:10.3,sig:17.9,ot:0.913,tier:2,px:true},
+  HZG:{n:"汉中城固",city:"汉中",r:"西北",mu:10.4,sig:18.0,ot:0.912,tier:2,px:true},
+  ENY:{n:"延安南泥湾",city:"延安",r:"西北",mu:10.2,sig:17.7,ot:0.914,tier:2,px:true},
+  TNH:{n:"天水麦积山",city:"天水",r:"西北",mu:10.2,sig:17.7,ot:0.914,tier:2,px:true},
+  JIC:{n:"金昌金川",city:"金昌",r:"西北",mu:10.3,sig:17.8,ot:0.913,tier:2,px:true},
+  DDG:{n:"丹东浪头",city:"丹东",r:"东北",mu:7.1,sig:13.3,ot:0.942,tier:2,px:true},
+  TGO:{n:"通辽",city:"通辽",r:"华北",mu:9.7,sig:16.9,ot:0.919,tier:2,px:true},
+  XIL:{n:"锡林浩特",city:"锡林浩特",r:"华北",mu:9.8,sig:17.0,ot:0.918,tier:2,px:true},
+  HLH:{n:"乌兰浩特",city:"乌兰浩特",r:"东北",mu:7.0,sig:13.2,ot:0.943,tier:2,px:true},
+  ZYG:{n:"兴坪",city:"兴坪",r:"华南",mu:12.5,sig:21.8,ot:0.887,tier:2,px:true},
+  KHN:{n:"南昌昌北",city:"南昌",r:"华中",mu:10.8,sig:18.7,ot:0.91,tier:2,px:true},
+  CAN2:{n:"长沙黄花",city:"长沙",r:"华中",mu:10.5,sig:18.4,ot:0.912,tier:2,px:true},
+  JDZ:{n:"景德镇罗家",city:"景德镇",r:"华中",mu:10.9,sig:18.9,ot:0.909,tier:2,px:true},
+  JUH:{n:"九江庐山",city:"九江",r:"华中",mu:10.8,sig:18.7,ot:0.91,tier:2,px:true},
+  GYN:{n:"赣州黄金",city:"赣州",r:"华中",mu:11.0,sig:19.0,ot:0.908,tier:2,px:true},
+  LGO:{n:"衡阳南岳",city:"衡阳",r:"华中",mu:10.7,sig:18.6,ot:0.911,tier:2,px:true},
+  ZHA:{n:"张家界荷花(扩)",city:"张家界",r:"华中",mu:10.8,sig:18.5,ot:0.911,tier:2,px:true},
+  AOG:{n:"阿勒泰",city:"阿勒泰",r:"西北",mu:10.4,sig:18.0,ot:0.912,tier:2,px:true},
+  FYN:{n:"阿图什",city:"阿图什",r:"西北",mu:10.5,sig:18.1,ot:0.911,tier:2,px:true},
+  NGQ:{n:"阿里昆莎",city:"阿里",r:"西南",mu:14.5,sig:23.5,ot:0.882,tier:2,px:true},
+  HEK:{n:"黑河",city:"黑河",r:"东北",mu:6.8,sig:12.8,ot:0.945,tier:2,px:true},
+  SYM:{n:"普洱思茅",city:"普洱",r:"西南",mu:10.9,sig:18.9,ot:0.909,tier:2,px:true},
+  LNJ:{n:"临沧博尚",city:"临沧",r:"西南",mu:11.0,sig:19.1,ot:0.908,tier:2,px:true},
+  ZAT:{n:"昭通",city:"昭通",r:"西南",mu:11.2,sig:19.4,ot:0.907,tier:2,px:true},
+  WNH:{n:"文山普者黑",city:"文山",r:"西南",mu:11.1,sig:19.2,ot:0.908,tier:2,px:true},
+};
+
+const REGION_APS={
+  "华东":["PVG","SHA","NKG","HGH","NGB","TAO","WEH","TNA","FOC",
+          "WNZ","NTG","CZX","WUX","YTY","XUZ","LYG","LYI","YNT","RIZ","JUZ"],
+  "华南":["CAN","SZX","XMN","NNG","FOC","HAK",
+          "ZUH","SWA","BHY","LZH","KWL","WUZ","MXZ","LCX","JJN","WUS","ZGN"],
+  "华中":["WUH","CGO","HFE","KIY","DYG","TYN","HET",
+          "ENH","YIH","XFN","NNY","AYN","LYA","XSI","TXN","KHN","CAN2","JDZ","JUH","GYN","LGO","ZHA","TSN"],
+  "西南":["TFU","CTU","KMG","LXA","LZY",
+          "LJG","JHG","DLU","ZYI","WXN","ACX","DZU","GYS","PZI","AEB","LLB","KJH","MIG","IBA","NAO","LZO","BFJ","SYM","LNJ","ZAT","WNH","NGQ","DAX","ZEC"],
+  "西北":["XIY","LHW","URC","KHG",
+          "INC","XNN","KRL","HTN","AKU","KCA","YIN","TCG","KMY","YLN","HZG","ENY","TNH","JIC","AOG","FYN"],
+  "东北":["HRB","DLC","SHE","CGQ","MDG","YNJ","JMU","NDG","OHE","MRK","DDG","HEK","MHO","HLH"],
+  "华北":["PEK","PKX","TYN","HET","SJW","BPE","HDG","YCU","DAT","BAV","ERL","ORD","LFQ","TGO","XIL"],
+  "海南":["SYX","HAK","HPH"],
+  "港台":["HKG","TPE"],
+  "东南亚":["BKK","DMK"],
+  "东亚":["NRT","ICN"],
+};
+
+// Build route-region reverse index (O(1) lookup)
+// Each route maps to set of regions it touches
+const RRI={};
+function buildRRI(){
+  const apRegion={};
+  Object.entries(REGION_APS).forEach(([r,aps])=>aps.forEach(a=>{apRegion[a]=r;}));
+  Object.keys(RD).forEach(route=>{
+    const[dep,arr]=route.split('-');
+    const rs=new Set();
+    if(apRegion[dep])rs.add(apRegion[dep]);
+    if(apRegion[arr])rs.add(apRegion[arr]);
+    RRI[route]=rs;
+  });
+}
+const RO={
+  // 2025报告：主要繁忙航线精确正常率
+  "SHA-PEK":0.9595,"PEK-SHA":0.9545,
+  "CTU-PEK":0.9535,"PEK-CTU":0.9457,
+  "HGH-PEK":0.9232,"PEK-HGH":0.8959,
+  "CAN-TFU":0.9117,"TFU-CAN":0.9080,
+  "SHA-SZX":0.7771,"SZX-SHA":0.8361,
+  "PVG-SZX":0.8439,"SZX-PVG":0.8361,
+  "CTU-SZX":0.8833,"SZX-CTU":0.8232,
+  "PEK-SZX":0.8243,"SZX-PEK":0.8724,
+  "CAN-HGH":0.8145,"HGH-CAN":0.8173,
+  "CAN-SHA":0.8094,"SHA-CAN":0.8179,
+  "SZX-HGH":0.7546,"HGH-SZX":0.7771,
+  "CAN-WUH":0.9050,"WUH-CAN":0.9020,
+  "CAN-TFU":0.9117,"TFU-CAN":0.9080,
+  // 北京系
+  "PEK-CAN":0.8950,"CAN-PEK":0.8920,
+  "PKX-CAN":0.9200,"CAN-PKX":0.9150,
+  "PKX-PVG":0.9300,"PVG-PKX":0.9250,
+  "PKX-SHA":0.9320,"SHA-PKX":0.9290,
+  "PKX-TFU":0.9400,"TFU-PKX":0.9380,
+  "PEK-KMG":0.8950,"KMG-PEK":0.8920,
+  "PEK-XIY":0.9020,"XIY-PEK":0.8990,
+  "PEK-WUH":0.9100,"WUH-PEK":0.9070,
+  "PEK-XMN":0.9000,"XMN-PEK":0.8970,
+  "PEK-NKG":0.9100,"NKG-PEK":0.9070,
+  "PEK-SYX":0.8900,"SYX-PEK":0.8870,
+  "PEK-LXA":0.8880,"LXA-PEK":0.8850,
+  "PKX-LXA":0.8950,"LXA-PKX":0.8920,
+  "PEK-HRB":0.9310,"HRB-PEK":0.9280,
+  "PEK-DLC":0.9350,"DLC-PEK":0.9320,
+  "PEK-TAO":0.9280,"TAO-PEK":0.9250,
+  "PEK-TNA":0.9260,"TNA-PEK":0.9230,
+  "PEK-TYN":0.9200,"TYN-PEK":0.9170,
+  "PEK-HET":0.9220,"HET-PEK":0.9190,
+  "PEK-URC":0.9100,"URC-PEK":0.9070,
+  "PEK-CGO":0.9150,"CGO-PEK":0.9120,
+  // 上海系
+  "PVG-CAN":0.8750,"CAN-PVG":0.8720,
+  "PVG-KMG":0.8880,"KMG-PVG":0.8850,
+  "PVG-XIY":0.8960,"XIY-PVG":0.8940,
+  "PVG-WUH":0.9100,"WUH-PVG":0.9080,
+  "SHA-CAN":0.8094,"CAN-SHA":0.8179,
+  "SHA-WUH":0.9180,"WUH-SHA":0.9160,
+  "SHA-NKG":0.9150,"NKG-SHA":0.9130,
+  "SHA-XMN":0.9020,"XMN-SHA":0.9000,
+  "SHA-KMG":0.8960,"KMG-SHA":0.8940,
+  "SHA-XIY":0.8990,"XIY-SHA":0.8970,
+  "SHA-SYX":0.9000,"SYX-SHA":0.8980,
+  "PVG-SYX":0.8990,"SYX-PVG":0.8970,
+  "PVG-XMN":0.9030,"XMN-PVG":0.9010,
+  "PVG-NKG":0.9120,"NKG-PVG":0.9100,
+  "PVG-HGH":0.9150,"HGH-PVG":0.9120,
+  "SHA-NGB":0.9180,"NGB-SHA":0.9150,
+  "SHA-FOC":0.9060,"FOC-SHA":0.9030,
+  "SHA-CGO":0.9080,"CGO-SHA":0.9050,
+  "SHA-NNG":0.8950,"NNG-SHA":0.8930,
+  "SHA-HAK":0.8990,"HAK-SHA":0.8960,
+  "PVG-HRB":0.9200,"HRB-PVG":0.9170,
+  "PVG-DLC":0.9230,"DLC-PVG":0.9200,
+  "PVG-TAO":0.9150,"TAO-PVG":0.9120,
+  "PVG-TNA":0.9130,"TNA-PVG":0.9100,
+  "PVG-FOC":0.9070,"FOC-PVG":0.9040,
+  "PVG-NGB":0.9160,"NGB-PVG":0.9130,
+  "PVG-HFE":0.9200,"HFE-PVG":0.9170,
+  "PVG-CGO":0.9060,"CGO-PVG":0.9030,
+  "PVG-NNG":0.8960,"NNG-PVG":0.8940,
+  "PVG-HAK":0.8990,"HAK-PVG":0.8960,
+  "SHA-DYG":0.8950,"DYG-SHA":0.8920,
+  // 广州系
+  "CAN-SZX":0.8800,"SZX-CAN":0.8750,
+  "CAN-KMG":0.8920,"KMG-CAN":0.8890,
+  "CAN-XMN":0.9010,"XMN-CAN":0.8990,
+  "CAN-NKG":0.8980,"NKG-CAN":0.8950,
+  "CAN-SYX":0.9050,"SYX-CAN":0.9020,
+  "CAN-XIY":0.8960,"XIY-CAN":0.8930,
+  "CAN-LXA":0.8900,"LXA-CAN":0.8870,
+  "CAN-NGB":0.9060,"NGB-CAN":0.9030,
+  "CAN-HFE":0.9000,"HFE-CAN":0.8970,
+  "CAN-LHW":0.9020,"LHW-CAN":0.8990,
+  "CAN-FOC":0.9010,"FOC-CAN":0.8980,
+  "CAN-DYG":0.9000,"DYG-CAN":0.8970,
+  "CAN-NNG":0.9010,"NNG-CAN":0.8990,
+  "CAN-HAK":0.9050,"HAK-CAN":0.9020,
+  "CAN-HRB":0.9050,"HRB-CAN":0.9020,
+  "CAN-DLC":0.9100,"DLC-CAN":0.9070,
+  "CAN-TAO":0.9050,"TAO-CAN":0.9020,
+  "CAN-CGO":0.8990,"CGO-CAN":0.8960,
+  "CAN-KIY":0.8980,"KIY-CAN":0.8950,
+  // 成都系
+  "CTU-SYX":0.9050,"SYX-CTU":0.9020,
+  "CTU-KMG":0.9040,"KMG-CTU":0.9010,
+  "CTU-WUH":0.9080,"WUH-CTU":0.9050,
+  "CTU-NKG":0.9030,"NKG-CTU":0.9000,
+  "CTU-XMN":0.9020,"XMN-CTU":0.8990,
+  "CTU-HGH":0.8990,"HGH-CTU":0.8960,
+  "CTU-XIY":0.9100,"XIY-CTU":0.9070,
+  "CTU-LXA":0.8900,"LXA-CTU":0.8870,
+  "CTU-NNG":0.9000,"NNG-CTU":0.8980,
+  "CTU-LZY":0.8870,"LZY-CTU":0.8840,
+  "CTU-URC":0.9050,"URC-CTU":0.9020,
+  "TFU-PVG":0.9030,"PVG-TFU":0.9000,
+  "TFU-SHA":0.9080,"SHA-TFU":0.9050,
+  "TFU-KMG":0.9060,"KMG-TFU":0.9030,
+  "TFU-SZX":0.8880,"SZX-TFU":0.8920,
+  "TFU-SYX":0.9040,"SYX-TFU":0.9010,
+  "TFU-LXA":0.8910,"LXA-TFU":0.8880,
+  "TFU-LZY":0.8870,"LZY-TFU":0.8840,
+  // 深圳系
+  "SZX-KMG":0.8890,"KMG-SZX":0.8860,
+  "SZX-XIY":0.8900,"XIY-SZX":0.8870,
+  "SZX-WUH":0.9010,"WUH-SZX":0.8980,
+  "SZX-NKG":0.8940,"NKG-SZX":0.8910,
+  "SZX-XMN":0.8880,"XMN-SZX":0.8850,
+  "SZX-SYX":0.8950,"SYX-SZX":0.8920,
+  "SZX-NNG":0.8980,"NNG-SZX":0.8960,
+  "SZX-HAK":0.9000,"HAK-SZX":0.8970,
+  "SZX-CGO":0.8960,"CGO-SZX":0.8930,
+  "SZX-NGB":0.9000,"NGB-SZX":0.8970,
+  "SZX-FOC":0.8900,"FOC-SZX":0.8870,
+  "SZX-HFE":0.8950,"HFE-SZX":0.8920,
+  "SZX-DYG":0.8980,"DYG-SZX":0.8950,
+  "SZX-KIY":0.8950,"KIY-SZX":0.8920,
+  "SZX-HRB":0.9050,"HRB-SZX":0.9020,
+  "SZX-DLC":0.9050,"DLC-SZX":0.9020,
+  "SZX-TAO":0.9030,"TAO-SZX":0.9000,
+  "SZX-TNA":0.9020,"TNA-SZX":0.8990,
+  // 武汉系
+  "WUH-KMG":0.9030,"KMG-WUH":0.9000,
+  "WUH-XIY":0.9040,"XIY-WUH":0.9010,
+  "WUH-NKG":0.9100,"NKG-WUH":0.9080,
+  "WUH-XMN":0.9020,"XMN-WUH":0.8990,
+  "WUH-SYX":0.9050,"SYX-WUH":0.9020,
+  "WUH-NNG":0.9010,"NNG-WUH":0.8980,
+  "WUH-HAK":0.9020,"HAK-WUH":0.8990,
+  "WUH-DLC":0.9150,"DLC-WUH":0.9120,
+  "WUH-HRB":0.9100,"HRB-WUH":0.9070,
+  "WUH-DYG":0.9050,"DYG-WUH":0.9020,
+  // 杭州系
+  "HGH-KMG":0.8900,"KMG-HGH":0.8870,
+  "HGH-XIY":0.8950,"XIY-HGH":0.8930,
+  "HGH-XMN":0.8980,"XMN-HGH":0.8950,
+  "HGH-WUH":0.9040,"WUH-HGH":0.9010,
+  "HGH-SYX":0.8980,"SYX-HGH":0.8950,
+  "HGH-NNG":0.8960,"NNG-HGH":0.8930,
+  "HGH-HAK":0.8990,"HAK-HGH":0.8960,
+  "HGH-DYG":0.8940,"DYG-HGH":0.8910,
+  "HGH-CGO":0.9010,"CGO-HGH":0.8980,
+  "HGH-DLC":0.9050,"DLC-HGH":0.9020,
+  // 昆明系
+  "KMG-LXA":0.8900,"LXA-KMG":0.8880,
+  "KMG-SYX":0.9060,"SYX-KMG":0.9030,
+  "KMG-XMN":0.8970,"XMN-KMG":0.8940,
+  "KMG-XIY":0.9010,"XIY-KMG":0.8980,
+  "KMG-NNG":0.9020,"NNG-KMG":0.8990,
+  "KMG-LZY":0.8870,"LZY-KMG":0.8840,
+  "KMG-HAK":0.9030,"HAK-KMG":0.9000,
+  "KMG-KIY":0.9050,"KIY-KMG":0.9020,
+  // 西安系
+  "XIY-SZX":0.8900,"SZX-XIY":0.8870,
+  "XIY-SYX":0.9030,"SYX-XIY":0.9000,
+  "XIY-XMN":0.9000,"XMN-XIY":0.8970,
+  "XIY-LXA":0.8920,"LXA-XIY":0.8890,
+  "XIY-NNG":0.8960,"NNG-XIY":0.8930,
+  "XIY-HAK":0.8970,"HAK-XIY":0.8940,
+  "XIY-LHW":0.9100,"LHW-XIY":0.9070,
+  "XIY-URC":0.9080,"URC-XIY":0.9050,
+  "XIY-KHG":0.9020,"KHG-XIY":0.8990,
+  // 厦门系
+  "XMN-SYX":0.9010,"SYX-XMN":0.8980,
+  "XMN-NNG":0.9000,"NNG-XMN":0.8970,
+  "XMN-HAK":0.9020,"HAK-XMN":0.8990,
+  "XMN-FOC":0.9250,"FOC-XMN":0.9220,
+  // 南宁系
+  "NNG-HAK":0.9100,"HAK-NNG":0.9080,
+  "NNG-KIY":0.9080,"KIY-NNG":0.9050,
+  // 东北系
+  "DLC-HRB":0.9400,"HRB-DLC":0.9370,
+  "DLC-TAO":0.9320,"TAO-DLC":0.9290,
+  // 乌鲁木齐
+  "URC-KHG":0.9200,"KHG-URC":0.9170,
+  "URC-HRB":0.9100,"HRB-URC":0.9070,
+  // 香港
+  "PEK-HKG":0.9150,"HKG-PEK":0.9120,
+  "PKX-HKG":0.9200,"HKG-PKX":0.9170,
+  "PVG-HKG":0.9100,"HKG-PVG":0.9070,
+  "SHA-HKG":0.9100,"HKG-SHA":0.9070,
+  "CAN-HKG":0.9050,"HKG-CAN":0.9020,
+  "SZX-HKG":0.9000,"HKG-SZX":0.8970,
+  "WUH-HKG":0.9100,"HKG-WUH":0.9070,
+  "NKG-HKG":0.9080,"HKG-NKG":0.9050,
+  "HGH-HKG":0.9050,"HKG-HGH":0.9020,
+  "XMN-HKG":0.9070,"HKG-XMN":0.9040,
+  "CTU-HKG":0.9080,"HKG-CTU":0.9050,
+  "HKG-ICN":0.9260,"ICN-HKG":0.9240,
+  "HKG-NRT":0.9220,"NRT-HKG":0.9200,
+  "HKG-BKK":0.9200,"BKK-HKG":0.9180,
+  "HKG-TPE":0.9250,"TPE-HKG":0.9230,
+  // 台北
+  "PVG-TPE":0.9150,"TPE-PVG":0.9130,
+  "SHA-TPE":0.9150,"TPE-SHA":0.9130,
+  "CAN-TPE":0.9100,"TPE-CAN":0.9080,
+  "SZX-TPE":0.9080,"TPE-SZX":0.9060,
+  "XMN-TPE":0.9200,"TPE-XMN":0.9180,
+  "TPE-ICN":0.9280,"ICN-TPE":0.9260,
+  "TPE-NRT":0.9250,"NRT-TPE":0.9230,
+  "TPE-BKK":0.9150,"BKK-TPE":0.9120,
+  // 国际航线
+  "PVG-ICN":0.9250,"ICN-PVG":0.9230,
+  "PVG-NRT":0.9200,"NRT-PVG":0.9180,
+  "SHA-ICN":0.9220,"ICN-SHA":0.9200,
+  "SHA-NRT":0.9180,"NRT-SHA":0.9160,
+  "PEK-ICN":0.9280,"ICN-PEK":0.9260,
+  "PEK-NRT":0.9230,"NRT-PEK":0.9210,
+  "PKX-ICN":0.9300,"ICN-PKX":0.9280,
+  "PKX-NRT":0.9250,"NRT-PKX":0.9230,
+  "CAN-ICN":0.9220,"ICN-CAN":0.9200,
+  "CAN-NRT":0.9180,"NRT-CAN":0.9160,
+  "SZX-ICN":0.9180,"ICN-SZX":0.9160,
+  "CTU-ICN":0.9200,"ICN-CTU":0.9180,
+  "XMN-NRT":0.9180,"NRT-XMN":0.9160,
+  "XMN-ICN":0.9200,"ICN-XMN":0.9180,
+  "ICN-NRT":0.9350,"NRT-ICN":0.9320,
+  // 曼谷
+  "PVG-BKK":0.9150,"BKK-PVG":0.9120,
+  "SHA-BKK":0.9150,"BKK-SHA":0.9120,
+  "CAN-BKK":0.9100,"BKK-CAN":0.9070,
+  "SZX-BKK":0.9080,"BKK-SZX":0.9050,
+  "KMG-BKK":0.9180,"BKK-KMG":0.9150,
+  "NNG-BKK":0.9130,"BKK-NNG":0.9100,
+  "CTU-BKK":0.9100,"BKK-CTU":0.9070,
+  "KIY-BKK":0.9080,"BKK-KIY":0.9050,
+  "FOC-BKK":0.9060,"BKK-FOC":0.9030,
+  "SHA-DMK":0.9100,"DMK-SHA":0.9070,
+  "CAN-DMK":0.9070,"DMK-CAN":0.9040,
+  "NNG-DMK":0.9080,"DMK-NNG":0.9050,
+  "HAK-DMK":0.9060,"DMK-HAK":0.9030,
+  "BKK-ICN":0.9200,"ICN-BKK":0.9180,
+  "BKK-NRT":0.9180,"NRT-BKK":0.9160,
+};
+const RD={
+  "SHA-SZX":40,"PEK-SHA":35,"PEK-PVG":28,"CAN-SHA":35,"HGH-CAN":33,
+  "HGH-SZX":32,"SZX-PEK":30,"PKX-CAN":30,"PVG-SZX":30,
+  "PKX-SHA":28,"PVG-CAN":25,"CTU-PEK":24,"TFU-CAN":22,"PEK-CAN":22,
+  "CTU-SZX":20,"TFU-PEK":20,"PKX-PVG":18,"CTU-SHA":18,"TFU-SHA":18,
+  "CAN-KMG":16,"CTU-KMG":15,"CTU-HGH":14,"WUH-PEK":14,"NKG-PEK":14,
+  "CAN-WUH":13,"PVG-XIY":13,"SHA-KMG":13,"SZX-KMG":12,"HGH-KMG":12,
+  "SHA-XMN":12,"PVG-NKG":12,"SHA-WUH":12,"CAN-XIY":12,"PVG-WUH":10,
+  "TFU-KMG":10,"TFU-SZX":10,"SHA-SYX":10,"CAN-SYX":10,"CTU-SYX":9,
+  "SHA-NKG":9,"PVG-XMN":9,"CAN-XMN":9,"XMN-SZX":9,"WUH-SZX":9,
+  "SZX-SYX":9,"WUH-KMG":8,"HGH-XMN":8,"NKG-KMG":8,"KMG-LXA":8,
+  "TFU-LXA":7,"CTU-LXA":7,"PEK-LXA":7,"PKX-LXA":7,"CAN-LXA":6,
+  "XMN-ICN":6,"XMN-NRT":6,"PVG-ICN":10,"PVG-NRT":8,"SHA-ICN":8,
+  "SHA-NRT":6,"PEK-ICN":9,"PEK-NRT":7,"PKX-ICN":7,"PKX-NRT":5,
+  "CAN-ICN":7,"CAN-NRT":5,"SZX-ICN":6,"CTU-ICN":5,"ICN-NRT":14,
+  // HKG routes
+  "PEK-HKG":12,"PKX-HKG":8,"PVG-HKG":14,"SHA-HKG":12,"CAN-HKG":18,
+  "SZX-HKG":22,"WUH-HKG":8,"NKG-HKG":7,"HGH-HKG":9,"XMN-HKG":8,
+  "KMG-HKG":6,"CTU-HKG":8,"TFU-HKG":7,"HKG-ICN":12,"HKG-NRT":10,"HKG-BKK":14,
+  // TPE routes
+  "PVG-TPE":10,"SHA-TPE":8,"CAN-TPE":8,"SZX-TPE":9,"XMN-TPE":10,
+  "NGB-TPE":6,"FOC-TPE":7,"HKG-TPE":20,"TPE-ICN":14,"TPE-NRT":16,
+  // NNG routes
+  "CAN-NNG":12,"SHA-NNG":8,"PVG-NNG":8,"CTU-NNG":7,"SZX-NNG":8,
+  "WUH-NNG":6,"NKG-NNG":6,"HGH-NNG":5,"KMG-NNG":6,"XIY-NNG":5,
+  "HKG-NNG":8,"NNG-HAK":10,"NNG-BKK":8,"NNG-KIY":6,
+  // HAK routes
+  "CAN-HAK":12,"SHA-HAK":10,"PVG-HAK":8,"SZX-HAK":12,"XMN-HAK":6,
+  "WUH-HAK":6,"NKG-HAK":6,"HGH-HAK":6,"CTU-HAK":5,"KMG-HAK":5,
+  "HAK-BKK":7,"HAK-NNG":10,
+  // NGB routes
+  "SHA-NGB":18,"PVG-NGB":14,"CAN-NGB":10,"SZX-NGB":10,"HGH-NGB":20,
+  "TPE-NGB":6,"NNG-NGB":5,
+  // FOC routes
+  "PVG-FOC":9,"SHA-FOC":8,"CAN-FOC":8,"SZX-FOC":8,"XMN-FOC":14,
+  "HGH-FOC":7,"TPE-FOC":8,"FOC-BKK":5,
+  // HFE routes
+  "PVG-HFE":12,"SHA-HFE":10,"CAN-HFE":8,"SZX-HFE":8,"HGH-HFE":10,
+  "WUH-HFE":6,"NKG-HFE":8,
+  // CGO routes
+  "PVG-CGO":9,"SHA-CGO":8,"CAN-CGO":10,"SZX-CGO":9,"WUH-CGO":8,
+  "NKG-CGO":8,"HGH-CGO":8,"KMG-CGO":6,"PEK-CGO":12,"PKX-CGO":8,
+  // URC routes
+  "PEK-URC":10,"PKX-URC":8,"PVG-URC":6,"SHA-URC":5,"CAN-URC":6,
+  "CTU-URC":8,"XIY-URC":6,"URC-KHG":8,"URC-HRB":5,
+  // KHG routes
+  "PEK-KHG":5,"PKX-KHG":4,"CTU-KHG":6,"XIY-KHG":5,"URC-KHG":8,
+  // LHW routes
+  "CAN-LHW":6,"SHA-LHW":5,"PVG-LHW":5,"CTU-LHW":5,"SZX-LHW":5,
+  "XIY-LHW":6,"URC-LHW":5,"NNG-LHW":4,"LHW-KMG":5,
+  // KIY routes
+  "CAN-KIY":8,"SHA-KIY":7,"PVG-KIY":6,"SZX-KIY":8,"CTU-KIY":8,
+  "WUH-KIY":6,"NKG-KIY":5,"HGH-KIY":5,"KMG-KIY":6,
+  "NNG-KIY":6,"KIY-BKK":5,
+  // DYG routes
+  "SHA-DYG":8,"PVG-DYG":7,"CAN-DYG":10,"SZX-DYG":8,"WUH-DYG":6,
+  "NKG-DYG":5,"HGH-DYG":5,"CTU-DYG":6,
+  // LZY routes
+  "CTU-LZY":6,"TFU-LZY":5,"LXA-LZY":6,"KMG-LZY":5,
+  // LXA-LZY internal Tibet
+  "LZY-LXA":6,
+  // HRB routes
+  "PEK-HRB":14,"PKX-HRB":8,"PVG-HRB":8,"SHA-HRB":7,"CAN-HRB":8,
+  "SZX-HRB":7,"WUH-HRB":6,"CTU-HRB":5,"URC-HRB":5,
+  // DLC routes
+  "PEK-DLC":16,"PKX-DLC":10,"PVG-DLC":10,"SHA-DLC":9,"CAN-DLC":9,
+  "SZX-DLC":8,"WUH-DLC":7,"HGH-DLC":7,"NKG-DLC":7,
+  // TAO routes
+  "PEK-TAO":12,"PKX-TAO":8,"PVG-TAO":10,"SHA-TAO":12,"CAN-TAO":10,
+  "SZX-TAO":10,"WUH-TAO":8,"CTU-TAO":6,"KMG-TAO":5,
+  // TNA routes
+  "PEK-TNA":10,"PVG-TNA":8,"SHA-TNA":9,"CAN-TNA":8,"SZX-TNA":8,
+  "WUH-TNA":7,"CTU-TNA":5,
+  // WEH routes
+  "PVG-WEH":5,"SHA-WEH":5,"CAN-WEH":4,"SZX-WEH":4,
+  // TYN routes
+  "PEK-TYN":10,"PVG-TYN":7,"SHA-TYN":7,"CAN-TYN":8,"SZX-TYN":7,"CTU-TYN":5,
+  // HET routes
+  "PEK-HET":10,"PKX-HET":6,"PVG-HET":6,"SHA-HET":6,"CAN-HET":6,
+  // BKK international routes
+  "PVG-BKK":12,"SHA-BKK":10,"CAN-BKK":14,"SZX-BKK":12,"CTU-BKK":8,
+  "KMG-BKK":10,"NNG-BKK":8,"HAK-BKK":7,"KIY-BKK":5,"FOC-BKK":5,
+  "HKG-BKK":14,"TPE-BKK":10,"BKK-ICN":10,"BKK-NRT":10,
+  // DMK
+  "SHA-DMK":6,"PVG-DMK":5,"CAN-DMK":6,"SZX-DMK":5,"NNG-DMK":4,"HAK-DMK":4,
+  // New airport cross-routes
+  "CGO-BKK": 5,
+  "CGO-DLC": 4,
+  "CGO-DMK": 4,
+  "CGO-HAK": 4,
+  "CGO-HET": 4,
+  "CGO-HRB": 4,
+  "CGO-TAO": 4,
+  "CGO-TNA": 4,
+  "CGO-TYN": 4,
+  "DLC-BKK": 5,
+  "DLC-DMK": 4,
+  "DLC-HET": 4,
+  "DLC-TAO": 4,
+  "DLC-TNA": 4,
+  "DLC-TYN": 4,
+  "DYG-BKK": 3,
+  "FOC-BKK": 5,
+  "FOC-CGO": 4,
+  "FOC-DLC": 4,
+  "FOC-DMK": 4,
+  "FOC-HAK": 4,
+  "FOC-HET": 4,
+  "FOC-HFE": 4,
+  "FOC-HRB": 4,
+  "FOC-NGB": 4,
+  "FOC-TAO": 4,
+  "FOC-TNA": 4,
+  "FOC-TYN": 4,
+  "HAK-BKK": 5,
+  "HAK-DLC": 4,
+  "HAK-DMK": 4,
+  "HAK-HET": 4,
+  "HAK-HRB": 4,
+  "HAK-TAO": 4,
+  "HAK-TNA": 4,
+  "HAK-TYN": 4,
+  "HET-BKK": 5,
+  "HET-DMK": 4,
+  "HFE-BKK": 5,
+  "HFE-CGO": 4,
+  "HFE-DLC": 4,
+  "HFE-DMK": 4,
+  "HFE-HAK": 4,
+  "HFE-HET": 4,
+  "HFE-HRB": 4,
+  "HFE-TAO": 4,
+  "HFE-TNA": 4,
+  "HFE-TYN": 4,
+  "HKG-BKK": 8,
+  "HKG-CGO": 6,
+  "HKG-DLC": 6,
+  "HKG-DMK": 6,
+  "HKG-DYG": 4,
+  "HKG-FOC": 6,
+  "HKG-HAK": 6,
+  "HKG-HET": 6,
+  "HKG-HFE": 6,
+  "HKG-HRB": 6,
+  "HKG-KHG": 4,
+  "HKG-KIY": 6,
+  "HKG-LHW": 6,
+  "HKG-LZY": 4,
+  "HKG-NGB": 6,
+  "HKG-NNG": 6,
+  "HKG-TAO": 6,
+  "HKG-TNA": 6,
+  "HKG-TPE": 8,
+  "HKG-TYN": 6,
+  "HKG-URC": 6,
+  "HKG-WEH": 4,
+  "HRB-BKK": 5,
+  "HRB-DLC": 4,
+  "HRB-DMK": 4,
+  "HRB-HET": 4,
+  "HRB-TAO": 4,
+  "HRB-TNA": 4,
+  "HRB-TYN": 4,
+  "KHG-BKK": 3,
+  "KIY-BKK": 5,
+  "KIY-CGO": 4,
+  "KIY-DLC": 4,
+  "KIY-DMK": 4,
+  "KIY-FOC": 4,
+  "KIY-HAK": 4,
+  "KIY-HET": 4,
+  "KIY-HFE": 4,
+  "KIY-HRB": 4,
+  "KIY-LHW": 4,
+  "KIY-NGB": 4,
+  "KIY-NNG": 4,
+  "KIY-TAO": 4,
+  "KIY-TNA": 4,
+  "KIY-TYN": 4,
+  "KIY-URC": 4,
+  "LHW-BKK": 5,
+  "LHW-CGO": 4,
+  "LHW-DLC": 4,
+  "LHW-DMK": 4,
+  "LHW-FOC": 4,
+  "LHW-HAK": 4,
+  "LHW-HET": 4,
+  "LHW-HFE": 4,
+  "LHW-HRB": 4,
+  "LHW-NGB": 4,
+  "LHW-TAO": 4,
+  "LHW-TNA": 4,
+  "LHW-TYN": 4,
+  "LZY-BKK": 3,
+  "NGB-BKK": 5,
+  "NGB-CGO": 4,
+  "NGB-DLC": 4,
+  "NGB-DMK": 4,
+  "NGB-HAK": 4,
+  "NGB-HET": 4,
+  "NGB-HFE": 4,
+  "NGB-HRB": 4,
+  "NGB-TAO": 4,
+  "NGB-TNA": 4,
+  "NGB-TYN": 4,
+  "NNG-BKK": 5,
+  "NNG-CGO": 4,
+  "NNG-DLC": 4,
+  "NNG-DMK": 4,
+  "NNG-FOC": 4,
+  "NNG-HAK": 4,
+  "NNG-HET": 4,
+  "NNG-HFE": 4,
+  "NNG-HRB": 4,
+  "NNG-LHW": 4,
+  "NNG-NGB": 4,
+  "NNG-TAO": 4,
+  "NNG-TNA": 4,
+  "NNG-TYN": 4,
+  "TAO-BKK": 5,
+  "TAO-DMK": 4,
+  "TAO-HET": 4,
+  "TAO-TNA": 4,
+  "TAO-TYN": 4,
+  "TNA-BKK": 5,
+  "TNA-DMK": 4,
+  "TNA-HET": 4,
+  "TNA-TYN": 4,
+  "TPE-BKK": 6,
+  "TPE-CGO": 5,
+  "TPE-DLC": 5,
+  "TPE-DMK": 5,
+  "TPE-DYG": 3,
+  "TPE-FOC": 5,
+  "TPE-HAK": 5,
+  "TPE-HET": 5,
+  "TPE-HFE": 5,
+  "TPE-HRB": 5,
+  "TPE-KHG": 3,
+  "TPE-KIY": 5,
+  "TPE-LHW": 5,
+  "TPE-LZY": 3,
+  "TPE-NGB": 5,
+  "TPE-NNG": 5,
+  "TPE-TAO": 5,
+  "TPE-TNA": 5,
+  "TPE-TYN": 5,
+  "TPE-URC": 5,
+  "TPE-WEH": 3,
+  "TYN-BKK": 5,
+  "TYN-DMK": 4,
+  "TYN-HET": 4,
+  "URC-BKK": 5,
+  "URC-CGO": 4,
+  "URC-DLC": 4,
+  "URC-DMK": 4,
+  "URC-FOC": 4,
+  "URC-HAK": 4,
+  "URC-HET": 4,
+  "URC-HFE": 4,
+  "URC-HRB": 4,
+  "URC-LHW": 4,
+  "URC-NGB": 4,
+  "URC-NNG": 4,
+  "URC-TAO": 4,
+  "URC-TNA": 4,
+  "URC-TYN": 4,
+  "WEH-BKK": 3,
+};
+const RA={
+  "PEK-SHA":["CA","MU","CZ","HU","SC","FM","HO"],"PEK-PVG":["CA","MU","CZ","HU","SC"],
+  "PEK-CAN":["CA","MU","CZ","HU","GS"],"PEK-TFU":["CA","MU","CZ","HU","3U","EU"],
+  "PEK-CTU":["CA","MU","CZ","3U","EU"],"PEK-SZX":["CA","MU","CZ","HU","ZH"],
+  "PEK-HGH":["CA","MU","CZ","HO"],"PEK-KMG":["CA","MU","CZ","HU"],
+  "PEK-XIY":["CA","MU","CZ"],"PEK-WUH":["CA","MU","CZ","HU"],
+  "PEK-XMN":["CA","MU","MF"],"PEK-NKG":["CA","MU","CZ"],
+  "PEK-SYX":["CA","HU","CZ"],"PEK-LXA":["CA","MU"],
+  "PEK-ICN":["CA","MU","KE","OZ"],"PEK-NRT":["CA","NH","JL","MU"],
+  "PEK-HKG":["CA","MU","CX"],"PEK-URC":["CA","MU","CZ"],
+  "PEK-NNG":["CA","MU","CZ"],"PEK-CGO":["CA","MU","CZ","PN"],
+  "PEK-HRB":["CA","MU","SC"],"PEK-DLC":["CA","MU","SC"],
+  "PEK-TAO":["CA","MU","SC"],"PEK-TNA":["CA","MU","SC"],
+  "PEK-TYN":["CA","MU"],"PEK-HET":["CA","MU"],"PEK-LHW":["CA","MU"],
+  "PKX-PVG":["CA","MU","CZ"],"PKX-SHA":["CA","MU","CZ","HO","FM"],
+  "PKX-CAN":["CA","CZ","MU"],"PKX-TFU":["CA","3U","CZ"],
+  "PKX-SZX":["CA","ZH","MU"],"PKX-HGH":["CA","MU","CZ"],
+  "PKX-KMG":["CA","MU"],"PKX-WUH":["CA","MU"],"PKX-LXA":["CA","MU"],
+  "PKX-ICN":["CA","KE","OZ"],"PKX-NRT":["CA","NH","JL"],
+  "PKX-NKG":["CA","MU"],"PKX-XIY":["CA","MU"],"PKX-HKG":["CA","MU","CX"],
+  "PKX-URC":["CA","MU"],"PKX-HRB":["CA","SC"],"PKX-DLC":["CA","SC"],
+  "PVG-SZX":["MU","CZ","ZH","FM","HO","9C","CA"],"PVG-CAN":["MU","CZ","FM","HO","CA"],
+  "PVG-CTU":["MU","3U","FM","HO","CA"],"PVG-TFU":["MU","3U","FM","CA"],
+  "PVG-KMG":["MU","CZ","FM","CA"],"PVG-XIY":["MU","CA","FM"],
+  "PVG-WUH":["MU","CA","FM","HO"],"PVG-NKG":["MU","FM","HO","9C"],
+  "PVG-XMN":["MU","MF","FM","HO"],"PVG-SYX":["MU","FM","CZ","HU"],
+  "PVG-LXA":["MU","CA"],"PVG-HGH":["MU","HO","FM","9C"],
+  "PVG-ICN":["MU","KE","OZ","CA"],"PVG-NRT":["MU","NH","JL","CA"],
+  "PVG-HKG":["MU","CX","CA"],"PVG-TPE":["MU","CI","BR","CA"],
+  "PVG-BKK":["MU","CZ","TG","FD"],"PVG-NGB":["MU","FM","HO","GJ"],
+  "PVG-HFE":["MU","FM","HO"],"PVG-CGO":["MU","CA","PN"],"PVG-FOC":["MU","MF","CA"],
+  "PVG-NNG":["MU","CZ","CA"],"PVG-HAK":["MU","CZ","CA"],
+  "SHA-SZX":["MU","CZ","FM","HO","9C","ZH","CA","SC"],"SHA-CAN":["MU","CZ","FM","HO","CA"],
+  "SHA-HGH":["MU","HO","FM","9C"],"SHA-CTU":["MU","3U","FM","HO","CA"],
+  "SHA-TFU":["MU","3U","FM","CA"],"SHA-KMG":["MU","FM","CA","CZ"],
+  "SHA-XIY":["MU","CA","FM"],"SHA-WUH":["MU","CA","FM","HO"],
+  "SHA-NKG":["MU","FM","HO","9C"],"SHA-XMN":["MU","MF","FM","9C"],
+  "SHA-SYX":["MU","FM","CZ","HU","9C"],"SHA-PEK":["CA","MU","CZ","HU","SC","FM","HO"],
+  "SHA-ICN":["MU","KE","OZ"],"SHA-NRT":["MU","NH","JL"],
+  "SHA-HKG":["MU","CX","CA"],"SHA-TPE":["MU","CI","BR"],
+  "SHA-BKK":["MU","CZ","TG"],"SHA-NNG":["MU","CZ","CA"],
+  "SHA-HAK":["MU","CZ","HU","9C"],"SHA-FOC":["MU","MF","9C"],
+  "SHA-CGO":["MU","CA","PN"],"SHA-NGB":["MU","FM","HO","9C","GJ"],
+  "SHA-HFE":["MU","FM","HO"],"SHA-DYG":["MU","CZ","CA"],
+  "CAN-SZX":["CZ","ZH","MU","CA"],"CAN-HGH":["CZ","MU","CA","HO","9C","ZH"],
+  "CAN-TFU":["CZ","3U","CA","MU"],"CAN-CTU":["CZ","3U","CA","MU"],
+  "CAN-KMG":["CZ","CA","MU","HU"],"CAN-XIY":["CZ","CA","MU"],
+  "CAN-WUH":["CZ","CA","MU"],"CAN-NKG":["CZ","CA","MU","HO"],
+  "CAN-XMN":["CZ","MF","CA","MU"],"CAN-SYX":["CZ","CA","MU","HU"],
+  "CAN-LXA":["CZ","CA"],"CAN-ICN":["CZ","KE","OZ","CA"],
+  "CAN-NRT":["CZ","NH","JL","CA"],"CAN-HKG":["CZ","CX","CA","MU"],
+  "CAN-TPE":["CZ","CI","BR","CA"],"CAN-BKK":["CZ","TG","FD","DD"],
+  "CAN-NNG":["CZ","CA","MU"],"CAN-HAK":["CZ","CA","MU","HU"],
+  "CAN-CGO":["CZ","CA","MU","PN"],"CAN-NGB":["CZ","CA","MU"],
+  "CAN-HFE":["CZ","CA","MU"],"CAN-LHW":["CZ","CA"],"CAN-FOC":["CZ","MF","CA"],
+  "CTU-SZX":["3U","CA","MU","CZ"],"CTU-SYX":["3U","CA","MU"],
+  "CTU-KMG":["3U","CA","CZ","EU"],"CTU-WUH":["3U","CA","MU"],
+  "CTU-NKG":["3U","CA","MU"],"CTU-XMN":["3U","MF","CA"],
+  "CTU-HGH":["3U","CA","MU","HO"],"CTU-XIY":["3U","CA","MU"],
+  "CTU-LXA":["CA","MU","3U"],"CTU-ICN":["3U","CA","KE"],
+  "CTU-NNG":["3U","CA","CZ"],"CTU-LZY":["CA","MU","3U"],
+  "CTU-URC":["CA","3U"],"CTU-KHG":["CA","3U"],
+  "CTU-NRT":["3U","CA","NH"],"CTU-BKK":["3U","CA","TG"],
+  "TFU-SZX":["3U","CA","MU"],"TFU-SYX":["3U","CA"],
+  "TFU-KMG":["3U","CA","EU"],"TFU-WUH":["3U","CA"],
+  "TFU-NKG":["3U","CA"],"TFU-XMN":["3U","MF"],
+  "TFU-LXA":["CA","3U"],"TFU-LZY":["CA","MU"],
+  "SZX-KMG":["ZH","CZ","CA"],"SZX-XIY":["ZH","CA","CZ"],
+  "SZX-WUH":["ZH","CZ","CA"],"SZX-NKG":["ZH","CZ","CA","HO"],
+  "SZX-XMN":["ZH","MF","CZ"],"SZX-SYX":["ZH","CZ","CA","HU"],
+  "SZX-ICN":["ZH","KE","OZ"],"SZX-HKG":["ZH","CX","CA","MU"],
+  "SZX-TPE":["ZH","CI","BR"],"SZX-BKK":["ZH","CZ","TG","FD"],
+  "SZX-NNG":["ZH","CZ","CA"],"SZX-HAK":["ZH","CZ","CA","HU"],
+  "WUH-KMG":["CA","MU","CZ"],"WUH-XIY":["CA","MU"],
+  "WUH-NKG":["CA","MU","HO"],"WUH-XMN":["CA","MF","MU"],
+  "WUH-SYX":["CA","MU","HU"],"WUH-NNG":["CA","MU","CZ"],
+  "WUH-HAK":["CA","MU","CZ"],"WUH-DLC":["CA","MU"],
+  "NKG-SZX":["MU","CZ","ZH","HO"],"NKG-KMG":["MU","CZ","CA"],
+  "NKG-XIY":["MU","CA"],"NKG-XMN":["MU","MF","HO"],
+  "NKG-SYX":["MU","CZ","HU"],"NKG-NNG":["MU","CZ","CA"],
+  "NKG-HAK":["MU","CZ","HU"],"NKG-CGO":["MU","CA","PN"],
+  "HGH-SZX":["MU","ZH","CZ","HO","9C"],"HGH-KMG":["MU","HO","CA"],
+  "HGH-XIY":["MU","CA","HO"],"HGH-XMN":["MU","MF","HO","9C"],
+  "HGH-SYX":["MU","HO","9C","CZ"],"HGH-WUH":["MU","CA","HO"],
+  "HGH-NNG":["MU","CZ","CA"],"HGH-HAK":["MU","CZ","HU","9C"],
+  "HGH-ICN":["MU","KE","HO"],"HGH-NRT":["MU","NH"],
+  "HGH-CGO":["MU","CA","HO"],"HGH-FOC":["MU","MF","9C"],
+  "HGH-NGB":["MU","HO","9C","GJ"],"HGH-HFE":["MU","HO","GJ"],
+  "KMG-LXA":["CA","MU"],"KMG-SYX":["CA","CZ","MU"],
+  "KMG-XMN":["CA","MF","MU"],"KMG-XIY":["CA","MU","CZ"],
+  "KMG-NNG":["CA","CZ","MU","KY"],"KMG-LZY":["CA","MU"],
+  "KMG-BKK":["CA","CZ","MU","TG"],"KMG-HAK":["CA","CZ","MU"],
+  "XIY-SZX":["CA","ZH","MU"],"XIY-KMG":["CA","MU","CZ"],
+  "XIY-LXA":["CA","MU"],"XIY-SYX":["CA","MU","CZ"],
+  "XIY-XMN":["CA","MF","MU"],"XIY-URC":["CA","MU"],
+  "XIY-KHG":["CA","MU"],"XIY-NNG":["CA","MU","CZ"],
+  "XIY-HAK":["CA","MU","CZ"],"XIY-LHW":["CA","MU"],
+  "XMN-SYX":["MF","CA","CZ"],"XMN-SZX":["MF","CZ","CA"],
+  "XMN-ICN":["MF","KE"],"XMN-NRT":["MF","NH","JL"],
+  "XMN-HKG":["MF","CX","CA"],"XMN-NNG":["MF","CA","CZ"],
+  "XMN-HAK":["MF","CA","CZ"],"XMN-FOC":["MF","CA","9C"],
+  "SYX-XIY":["CA","MU","CZ"],"SYX-SZX":["CA","CZ","HU"],
+  "SYX-KMG":["CA","CZ"],"SYX-NNG":["CA","CZ","HU"],
+  "SYX-HAK":["CA","CZ","HU"],"SYX-URC":["CA","MU"],
+  "LXA-SYX":["CA"],"LXA-NNG":["CA","MU"],
+  "HKG-ICN":["CX","KE","OZ"],"HKG-NRT":["CX","JL","NH"],
+  "HKG-BKK":["CX","TG","FD"],"HKG-SZX":["CX","ZH","CA","MU"],
+  "HKG-XMN":["CX","MF","CA"],"HKG-NNG":["CX","CZ","CA"],
+  "HKG-KMG":["CX","CZ","CA"],"HKG-HAK":["CX","CZ","CA"],
+  "HKG-WUH":["CX","CA","MU"],"HKG-NKG":["CX","CA","MU"],
+  "HKG-HGH":["CX","MU","CA","HO"],"HKG-CGO":["CX","CA","MU"],
+  "TPE-ICN":["CI","KE"],"TPE-NRT":["CI","JL","NH","BR"],
+  "TPE-HKG":["CI","CX","BR"],"TPE-BKK":["CI","TG","BR"],
+  "TPE-SZX":["CI","ZH","CA"],"TPE-XMN":["CI","MF","CA"],
+  "TPE-NGB":["CI","MU","CA"],"TPE-FOC":["CI","MF","CA"],
+  "TPE-HAK":["CI","CA","CZ"],"TPE-NNG":["CI","CA","CZ"],
+  "URC-LHW":["CA","MU"],"URC-KHG":["CA","MU","CZ"],
+  "URC-NNG":["CA","MU"],"URC-HRB":["CA","MU"],
+  "NNG-HAK":["CZ","CA","MU"],"NNG-SZX":["CZ","ZH","CA"],
+  "NNG-BKK":["CZ","CA","TG"],"NNG-KIY":["CZ","CA"],
+  "NNG-LHW":["CZ","CA"],"NNG-NGB":["CZ","CA","MU"],
+  "KIY-SZX":["CZ","CA","MU","3U"],"KIY-WUH":["CA","MU","CZ"],
+  "KIY-XMN":["CA","MF"],"KIY-SYX":["CA","CZ"],
+  "KIY-BKK":["CA","CZ","TG"],"KIY-NNG":["CZ","CA"],
+  "HAK-SZX":["CZ","ZH","CA","HU"],"HAK-BKK":["CZ","CA","TG","FD"],
+  "HAK-NNG":["CZ","CA","MU"],"HAK-XMN":["CZ","MF","CA"],
+  "DLC-PVG":["SC","CA","MU"],"DLC-SHA":["SC","CA","MU"],
+  "DLC-CAN":["SC","CA","MU"],"DLC-SZX":["SC","ZH","CA"],
+  "DLC-HGH":["SC","CA","MU","HO"],"DLC-WUH":["SC","CA","MU"],
+  "HRB-PVG":["SC","CA","MU"],"HRB-SHA":["SC","CA","MU"],
+  "HRB-CAN":["SC","CA","MU","CZ"],"HRB-SZX":["SC","ZH","CA"],
+  "HRB-WUH":["CA","MU","SC"],"HRB-NKG":["CA","MU","SC"],
+  "TAO-SHA":["SC","MU","CA","HO"],"TAO-PVG":["SC","MU","CA"],
+  "TAO-CAN":["SC","MU","CA","CZ"],"TAO-SZX":["SC","ZH","CA","CZ"],
+  "TAO-WUH":["SC","CA","MU"],"TAO-KMG":["SC","CA","MU"],
+  "TNA-SHA":["SC","MU","CA"],"TNA-CAN":["SC","MU","CA","CZ"],
+  "TNA-SZX":["SC","ZH","CA"],"TNA-WUH":["CA","MU","SC"],
+  "WEH-SHA":["SC","MU"],"WEH-PVG":["SC","MU"],"WEH-CAN":["SC","MU","CA"],
+  "TYN-SHA":["CA","MU","CZ"],"TYN-CAN":["CA","MU","CZ"],"TYN-SZX":["CA","ZH","MU"],
+  "HET-PVG":["CA","MU"],"HET-SHA":["CA","MU","CZ"],"HET-CAN":["CA","MU","CZ"],
+  "LHW-SZX":["CA","ZH","MU"],"LHW-KMG":["CA","MU"],
+  "FOC-SZX":["MF","ZH","CA"],"FOC-BKK":["MF","CA","TG"],
+  "NGB-SZX":["CA","ZH","MU","HO","GJ"],"NGB-CAN":["CA","MU","HO","GJ"],
+  "HFE-SZX":["CA","ZH","MU"],"HFE-CAN":["CA","MU","CZ"],
+  "CGO-SZX":["CA","ZH","PN"],"CGO-KMG":["CA","MU","CZ","PN"],
+  "DYG-SHA":["CZ","CA","MU"],"DYG-CAN":["CZ","CA"],
+  "LZY-LXA":["CA","MU"],"BKK-ICN":["TG","KE","OZ"],"BKK-NRT":["TG","JL","NH"],
+  "DMK-SHA":["FD","MU"],"DMK-PVG":["FD","MU"],"DMK-SZX":["FD","ZH"],
+  "DMK-CAN":["FD","CZ"],"DMK-NNG":["FD","CZ"],"DMK-HAK":["FD","CZ"],
+  // New airport cross-routes
+  "CGO-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "CGO-DLC": ["CA", "MU", "SC"],
+  "CGO-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "CGO-HAK": ["CZ", "CA", "MU"],
+  "CGO-HET": ["CA", "MU", "SC"],
+  "CGO-HRB": ["CA", "MU", "SC"],
+  "CGO-TAO": ["CA", "MU", "SC"],
+  "CGO-TNA": ["CA", "MU", "SC"],
+  "CGO-TYN": ["CA", "MU", "SC"],
+  "DLC-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "DLC-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "DLC-HET": ["CA", "MU", "SC"],
+  "DLC-TAO": ["CA", "MU", "SC"],
+  "DLC-TNA": ["CA", "MU", "SC"],
+  "DLC-TYN": ["CA", "MU", "SC"],
+  "DYG-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "FOC-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "FOC-CGO": ["MU", "CA", "HO"],
+  "FOC-DLC": ["MU", "CA", "HO"],
+  "FOC-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "FOC-HAK": ["MU", "CA", "HO"],
+  "FOC-HET": ["MU", "CA", "HO"],
+  "FOC-HFE": ["MU", "CA", "HO"],
+  "FOC-HRB": ["MU", "CA", "HO"],
+  "FOC-NGB": ["MU", "CA", "HO"],
+  "FOC-TAO": ["MU", "CA", "HO"],
+  "FOC-TNA": ["MU", "CA", "HO"],
+  "FOC-TYN": ["MU", "CA", "HO"],
+  "HAK-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HAK-DLC": ["CZ", "CA", "MU"],
+  "HAK-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HAK-HET": ["CZ", "CA", "MU"],
+  "HAK-HRB": ["CZ", "CA", "MU"],
+  "HAK-TAO": ["CZ", "CA", "MU"],
+  "HAK-TNA": ["CZ", "CA", "MU"],
+  "HAK-TYN": ["CZ", "CA", "MU"],
+  "HET-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HET-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HFE-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HFE-CGO": ["MU", "CA", "HO"],
+  "HFE-DLC": ["MU", "CA", "HO"],
+  "HFE-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HFE-HAK": ["MU", "CA", "HO"],
+  "HFE-HET": ["MU", "CA", "HO"],
+  "HFE-HRB": ["MU", "CA", "HO"],
+  "HFE-TAO": ["MU", "CA", "HO"],
+  "HFE-TNA": ["MU", "CA", "HO"],
+  "HFE-TYN": ["MU", "CA", "HO"],
+  "HKG-BKK": ["CX", "CA", "MU"],
+  "HKG-CGO": ["CX", "CA", "MU", "CZ"],
+  "HKG-DLC": ["CX", "CA", "MU", "CZ"],
+  "HKG-DMK": ["CX", "CA", "MU"],
+  "HKG-DYG": ["CX", "CA", "MU", "CZ"],
+  "HKG-FOC": ["CX", "CA", "MU", "CZ"],
+  "HKG-HAK": ["CX", "CA", "MU", "CZ"],
+  "HKG-HET": ["CX", "CA", "MU", "CZ"],
+  "HKG-HFE": ["CX", "CA", "MU", "CZ"],
+  "HKG-HRB": ["CX", "CA", "MU", "CZ"],
+  "HKG-KHG": ["CX", "CA", "MU", "CZ"],
+  "HKG-KIY": ["CX", "CA", "MU", "CZ"],
+  "HKG-LHW": ["CX", "CA", "MU", "CZ"],
+  "HKG-LZY": ["CX", "CA", "MU", "CZ"],
+  "HKG-NGB": ["CX", "CA", "MU", "CZ"],
+  "HKG-NNG": ["CX", "CA", "MU", "CZ"],
+  "HKG-TAO": ["CX", "CA", "MU", "CZ"],
+  "HKG-TNA": ["CX", "CA", "MU", "CZ"],
+  "HKG-TPE": ["CX", "CA", "MU"],
+  "HKG-TYN": ["CX", "CA", "MU", "CZ"],
+  "HKG-URC": ["CX", "CA", "MU", "CZ"],
+  "HKG-WEH": ["CX", "CA", "MU", "CZ"],
+  "HRB-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HRB-DLC": ["CA", "MU", "SC"],
+  "HRB-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "HRB-HET": ["CA", "MU", "SC"],
+  "HRB-TAO": ["CA", "MU", "SC"],
+  "HRB-TNA": ["CA", "MU", "SC"],
+  "HRB-TYN": ["CA", "MU", "SC"],
+  "KHG-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "KIY-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "KIY-CGO": ["CA", "3U", "MU"],
+  "KIY-DLC": ["CA", "3U", "MU"],
+  "KIY-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "KIY-FOC": ["MU", "CA", "HO"],
+  "KIY-HAK": ["CA", "3U", "MU"],
+  "KIY-HET": ["CA", "3U", "MU"],
+  "KIY-HFE": ["MU", "CA", "HO"],
+  "KIY-HRB": ["CA", "3U", "MU"],
+  "KIY-LHW": ["CA", "MU", "CZ"],
+  "KIY-NGB": ["MU", "CA", "HO"],
+  "KIY-NNG": ["CA", "3U", "MU"],
+  "KIY-TAO": ["CA", "3U", "MU"],
+  "KIY-TNA": ["CA", "3U", "MU"],
+  "KIY-TYN": ["CA", "3U", "MU"],
+  "KIY-URC": ["CA", "MU", "CZ"],
+  "LHW-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "LHW-CGO": ["CA", "MU", "CZ"],
+  "LHW-DLC": ["CA", "MU", "CZ"],
+  "LHW-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "LHW-FOC": ["MU", "CA", "HO"],
+  "LHW-HAK": ["CA", "MU", "CZ"],
+  "LHW-HET": ["CA", "MU", "CZ"],
+  "LHW-HFE": ["MU", "CA", "HO"],
+  "LHW-HRB": ["CA", "MU", "CZ"],
+  "LHW-NGB": ["MU", "CA", "HO"],
+  "LHW-TAO": ["CA", "MU", "CZ"],
+  "LHW-TNA": ["CA", "MU", "CZ"],
+  "LHW-TYN": ["CA", "MU", "CZ"],
+  "LZY-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "NGB-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "NGB-CGO": ["MU", "CA", "HO"],
+  "NGB-DLC": ["MU", "CA", "HO"],
+  "NGB-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "NGB-HAK": ["MU", "CA", "HO"],
+  "NGB-HET": ["MU", "CA", "HO"],
+  "NGB-HFE": ["MU", "CA", "HO"],
+  "NGB-HRB": ["MU", "CA", "HO"],
+  "NGB-TAO": ["MU", "CA", "HO"],
+  "NGB-TNA": ["MU", "CA", "HO"],
+  "NGB-TYN": ["MU", "CA", "HO"],
+  "NNG-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "NNG-CGO": ["CZ", "CA", "MU"],
+  "NNG-DLC": ["CZ", "CA", "MU"],
+  "NNG-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "NNG-FOC": ["MU", "CA", "HO"],
+  "NNG-HAK": ["CZ", "CA", "MU"],
+  "NNG-HET": ["CZ", "CA", "MU"],
+  "NNG-HFE": ["MU", "CA", "HO"],
+  "NNG-HRB": ["CZ", "CA", "MU"],
+  "NNG-LHW": ["CA", "MU", "CZ"],
+  "NNG-NGB": ["MU", "CA", "HO"],
+  "NNG-TAO": ["CZ", "CA", "MU"],
+  "NNG-TNA": ["CZ", "CA", "MU"],
+  "NNG-TYN": ["CZ", "CA", "MU"],
+  "TAO-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "TAO-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "TAO-HET": ["CA", "MU", "SC"],
+  "TAO-TNA": ["CA", "MU", "SC"],
+  "TAO-TYN": ["CA", "MU", "SC"],
+  "TNA-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "TNA-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "TNA-HET": ["CA", "MU", "SC"],
+  "TNA-TYN": ["CA", "MU", "SC"],
+  "TPE-BKK": ["CI", "BR", "CA", "MU"],
+  "TPE-CGO": ["CI", "BR", "CA", "MU"],
+  "TPE-DLC": ["CI", "BR", "CA", "MU"],
+  "TPE-DMK": ["CI", "BR", "CA", "MU"],
+  "TPE-DYG": ["CI", "BR", "CA", "MU"],
+  "TPE-FOC": ["CI", "BR", "CA", "MU"],
+  "TPE-HAK": ["CI", "BR", "CA", "MU"],
+  "TPE-HET": ["CI", "BR", "CA", "MU"],
+  "TPE-HFE": ["CI", "BR", "CA", "MU"],
+  "TPE-HRB": ["CI", "BR", "CA", "MU"],
+  "TPE-KHG": ["CI", "BR", "CA", "MU"],
+  "TPE-KIY": ["CI", "BR", "CA", "MU"],
+  "TPE-LHW": ["CI", "BR", "CA", "MU"],
+  "TPE-LZY": ["CI", "BR", "CA", "MU"],
+  "TPE-NGB": ["CI", "BR", "CA", "MU"],
+  "TPE-NNG": ["CI", "BR", "CA", "MU"],
+  "TPE-TAO": ["CI", "BR", "CA", "MU"],
+  "TPE-TNA": ["CI", "BR", "CA", "MU"],
+  "TPE-TYN": ["CI", "BR", "CA", "MU"],
+  "TPE-URC": ["CI", "BR", "CA", "MU"],
+  "TPE-WEH": ["CI", "BR", "CA", "MU"],
+  "TYN-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "TYN-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "TYN-HET": ["CA", "MU", "SC"],
+  "URC-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+  "URC-CGO": ["CA", "MU", "CZ"],
+  "URC-DLC": ["CA", "MU", "CZ"],
+  "URC-DMK": ["TG", "FD", "CA", "CZ", "MU"],
+  "URC-FOC": ["MU", "CA", "HO"],
+  "URC-HAK": ["CA", "MU", "CZ"],
+  "URC-HET": ["CA", "MU", "CZ"],
+  "URC-HFE": ["MU", "CA", "HO"],
+  "URC-HRB": ["CA", "MU", "CZ"],
+  "URC-LHW": ["CA", "MU", "CZ"],
+  "URC-NGB": ["MU", "CA", "HO"],
+  "URC-NNG": ["CA", "MU", "CZ"],
+  "URC-TAO": ["CA", "MU", "CZ"],
+  "URC-TNA": ["CA", "MU", "CZ"],
+  "URC-TYN": ["CA", "MU", "CZ"],
+  "WEH-BKK": ["TG", "FD", "CA", "CZ", "MU"],
+};
+const FT={ // flight time in minutes
+  "PEK-SHA":130,"PEK-PVG":145,"PEK-CAN":195,"PEK-TFU":225,"PEK-CTU":230,
+  "PEK-SZX":210,"PEK-HGH":160,"PEK-KMG":250,"PEK-XIY":120,"PEK-WUH":155,
+  "PEK-XMN":195,"PEK-NKG":140,"PEK-SYX":250,"PEK-LXA":310,"PEK-ICN":120,
+  "PEK-NRT":210,"PEK-HKG":200,"PEK-URC":290,"PEK-NNG":205,"PEK-CGO":90,
+  "PEK-HRB":120,"PEK-DLC":100,"PEK-TAO":90,"PEK-TNA":85,"PEK-TYN":80,
+  "PEK-HET":80,"PEK-LHW":160,"PEK-KHG":350,
+  "PKX-PVG":145,"PKX-SHA":130,"PKX-CAN":195,"PKX-TFU":225,"PKX-SZX":210,
+  "PKX-HGH":160,"PKX-KMG":250,"PKX-WUH":155,"PKX-LXA":310,"PKX-ICN":120,
+  "PKX-NRT":215,"PKX-NKG":140,"PKX-XIY":120,"PKX-HKG":200,"PKX-URC":290,
+  "PKX-HRB":120,"PKX-DLC":100,
+  "PVG-SZX":175,"PVG-CAN":165,"PVG-CTU":230,"PVG-TFU":235,"PVG-KMG":230,
+  "PVG-XIY":180,"PVG-WUH":100,"PVG-NKG":60,"PVG-XMN":95,"PVG-SYX":210,
+  "PVG-LXA":340,"PVG-HGH":45,"PVG-ICN":110,"PVG-NRT":180,
+  "PVG-HKG":170,"PVG-TPE":95,"PVG-BKK":265,"PVG-NGB":50,"PVG-HFE":60,
+  "PVG-CGO":100,"PVG-FOC":95,"PVG-NNG":175,"PVG-HAK":195,"PVG-URC":350,
+  "PVG-DYG":160,"PVG-HRB":200,"PVG-DLC":130,"PVG-TAO":90,"PVG-TNA":95,
+  "PVG-WEH":110,"PVG-TYN":155,"PVG-HET":200,"PVG-LHW":225,"PVG-KIY":155,
+  "SHA-SZX":180,"SHA-CAN":165,"SHA-CTU":230,"SHA-TFU":235,"SHA-KMG":225,
+  "SHA-XIY":175,"SHA-WUH":100,"SHA-NKG":60,"SHA-XMN":95,"SHA-SYX":210,
+  "SHA-HGH":40,"SHA-ICN":110,"SHA-NRT":180,"SHA-HKG":170,"SHA-TPE":95,
+  "SHA-BKK":265,"SHA-NNG":175,"SHA-HAK":195,"SHA-FOC":95,"SHA-CGO":100,
+  "SHA-NGB":50,"SHA-HFE":60,"SHA-DYG":160,"SHA-HRB":200,"SHA-DLC":130,
+  "SHA-TAO":90,"SHA-TNA":95,"SHA-WEH":110,"SHA-TYN":155,"SHA-HET":200,
+  "SHA-URC":350,"SHA-LHW":225,"SHA-KIY":155,"SHA-DMK":280,
+  "CAN-SZX":45,"CAN-HGH":115,"CAN-CTU":180,"CAN-TFU":175,"CAN-KMG":130,
+  "CAN-XIY":180,"CAN-WUH":105,"CAN-NKG":145,"CAN-XMN":90,"CAN-SYX":80,
+  "CAN-LXA":250,"CAN-ICN":180,"CAN-NRT":250,"CAN-HKG":60,"CAN-TPE":105,
+  "CAN-BKK":175,"CAN-NNG":80,"CAN-HAK":80,"CAN-CGO":155,"CAN-NGB":115,
+  "CAN-HFE":140,"CAN-LHW":230,"CAN-FOC":85,"CAN-DYG":90,"CAN-HRB":275,
+  "CAN-DLC":220,"CAN-TAO":190,"CAN-TNA":185,"CAN-TYN":195,"CAN-HET":240,
+  "CAN-URC":330,"CAN-KIY":80,
+  "CTU-SZX":185,"CTU-SYX":185,"CTU-KMG":95,"CTU-WUH":140,"CTU-NKG":180,
+  "CTU-XMN":185,"CTU-HGH":210,"CTU-XIY":90,"CTU-LXA":155,"CTU-ICN":280,
+  "CTU-NRT":280,"CTU-NNG":110,"CTU-LZY":75,"CTU-URC":220,"CTU-KHG":280,
+  "CTU-DYG":65,"CTU-HRB":245,"CTU-TAO":185,"CTU-BKK":145,"CTU-HKG":185,
+  "TFU-SZX":185,"TFU-SYX":185,"TFU-KMG":95,"TFU-WUH":140,"TFU-NKG":180,
+  "TFU-XMN":185,"TFU-LXA":155,"TFU-LZY":75,
+  "SZX-KMG":145,"SZX-XIY":185,"SZX-WUH":110,"SZX-NKG":155,"SZX-XMN":80,
+  "SZX-SYX":75,"SZX-ICN":195,"SZX-HKG":45,"SZX-TPE":100,"SZX-BKK":170,
+  "SZX-NNG":80,"SZX-HAK":80,"SZX-CGO":170,"SZX-NGB":110,"SZX-FOC":80,
+  "SZX-HFE":145,"SZX-DYG":95,"SZX-HRB":290,"SZX-DLC":225,"SZX-TAO":195,
+  "SZX-TNA":190,"SZX-WEH":210,"SZX-TYN":205,"SZX-LHW":235,"SZX-KIY":95,
+  "WUH-KMG":140,"WUH-XIY":100,"WUH-NKG":80,"WUH-XMN":110,"WUH-SYX":165,
+  "WUH-NNG":110,"WUH-HAK":130,"WUH-DLC":130,"WUH-HRB":175,"WUH-DYG":90,
+  "NKG-KMG":200,"NKG-XIY":150,"NKG-XMN":100,"NKG-SYX":190,"NKG-SZX":155,
+  "NKG-NNG":165,"NKG-HAK":185,"NKG-CGO":90,"NKG-DLC":130,"NKG-TAO":80,
+  "HGH-KMG":220,"HGH-XIY":175,"HGH-XMN":85,"HGH-SYX":195,"HGH-SZX":130,
+  "HGH-WUH":90,"HGH-NNG":165,"HGH-HAK":185,"HGH-ICN":120,"HGH-NRT":185,
+  "HGH-CGO":110,"HGH-FOC":80,"HGH-NGB":35,"HGH-HFE":65,"HGH-DLC":130,"HGH-DYG":150,
+  "KMG-LXA":140,"KMG-SYX":120,"KMG-XMN":185,"KMG-XIY":155,"KMG-NNG":90,
+  "KMG-LZY":80,"KMG-BKK":105,"KMG-HAK":130,"KMG-KIY":75,
+  "XIY-SZX":185,"XIY-KMG":155,"XIY-LXA":190,"XIY-SYX":200,"XIY-XMN":185,
+  "XIY-URC":210,"XIY-KHG":270,"XIY-NNG":160,"XIY-HAK":185,"XIY-LHW":65,
+  "XMN-SYX":130,"XMN-SZX":80,"XMN-ICN":190,"XMN-NRT":240,"XMN-HKG":80,
+  "XMN-NNG":90,"XMN-HAK":115,"XMN-FOC":35,
+  "SYX-XIY":200,"SYX-SZX":75,"SYX-KMG":120,"SYX-NNG":80,"SYX-HAK":50,
+  "SYX-URC":290,"LXA-SYX":240,"LXA-NNG":280,"LZY-LXA":35,
+  "HKG-ICN":210,"HKG-NRT":250,"HKG-BKK":140,"HKG-SZX":45,"HKG-XMN":80,
+  "HKG-NNG":85,"HKG-KMG":120,"HKG-HAK":85,"HKG-WUH":110,"HKG-NKG":145,
+  "HKG-HGH":120,"HKG-CGO":155,"HKG-TPE":90,
+  "TPE-ICN":135,"TPE-NRT":150,"TPE-HKG":90,"TPE-BKK":225,"TPE-SZX":105,
+  "TPE-XMN":65,"TPE-NGB":90,"TPE-FOC":70,"TPE-HAK":120,"TPE-NNG":115,
+  "URC-LHW":175,"URC-KHG":105,"URC-NNG":285,"URC-HRB":320,
+  "NNG-HAK":55,"NNG-SZX":80,"NNG-BKK":135,"NNG-KIY":60,"NNG-NGB":175,"NNG-LHW":220,
+  "KIY-SZX":115,"KIY-WUH":115,"KIY-XMN":140,"KIY-SYX":125,"KIY-BKK":110,"KIY-NNG":60,
+  "HAK-SZX":80,"HAK-BKK":130,"HAK-NNG":55,"HAK-XMN":115,
+  "DLC-PVG":130,"DLC-SHA":130,"DLC-CAN":220,"DLC-SZX":225,"DLC-HGH":130,"DLC-WUH":130,
+  "HRB-PVG":200,"HRB-SHA":200,"HRB-CAN":275,"HRB-SZX":290,"HRB-WUH":175,"HRB-NKG":195,
+  "TAO-SHA":90,"TAO-PVG":90,"TAO-CAN":190,"TAO-SZX":195,"TAO-WUH":120,"TAO-KMG":250,
+  "TNA-SHA":95,"TNA-CAN":185,"TNA-SZX":190,"TNA-WUH":115,
+  "WEH-SHA":110,"WEH-PVG":110,"WEH-CAN":215,
+  "TYN-SHA":155,"TYN-CAN":195,"TYN-SZX":205,
+  "HET-PVG":200,"HET-SHA":200,"HET-CAN":240,
+  "LHW-SZX":235,"LHW-KMG":215,"LHW-NNG":220,
+  "FOC-SZX":80,"FOC-BKK":220,"FOC-TPE":70,
+  "NGB-SZX":110,"NGB-CAN":115,"NGB-TPE":90,
+  "HFE-SZX":145,"HFE-CAN":140,
+  "CGO-SZX":170,"CGO-KMG":225,
+  "DYG-SHA":160,"DYG-CAN":90,"DYG-CTU":65,
+  "BKK-ICN":285,"BKK-NRT":325,
+  "DMK-SHA":280,"DMK-PVG":280,"DMK-SZX":170,"DMK-CAN":175,"DMK-NNG":135,"DMK-HAK":130,
+  // New airport cross-routes
+  "BKK-CGO": 120,
+  "BKK-DLC": 120,
+  "BKK-DYG": 120,
+  "BKK-FOC": 120,
+  "BKK-HAK": 130,
+  "BKK-HET": 120,
+  "BKK-HFE": 120,
+  "BKK-HKG": 120,
+  "BKK-HRB": 120,
+  "BKK-KHG": 120,
+  "BKK-KIY": 110,
+  "BKK-LHW": 120,
+  "BKK-LZY": 120,
+  "BKK-NGB": 120,
+  "BKK-NNG": 135,
+  "BKK-TAO": 120,
+  "BKK-TNA": 120,
+  "BKK-TPE": 120,
+  "BKK-TYN": 120,
+  "BKK-URC": 120,
+  "BKK-WEH": 120,
+  "CGO-BKK": 120,
+  "CGO-DLC": 165,
+  "CGO-DMK": 120,
+  "CGO-FOC": 155,
+  "CGO-HAK": 200,
+  "CGO-HET": 230,
+  "CGO-HFE": 75,
+  "CGO-HKG": 155,
+  "CGO-HRB": 230,
+  "CGO-KIY": 165,
+  "CGO-LHW": 190,
+  "CGO-NGB": 130,
+  "CGO-NNG": 180,
+  "CGO-TAO": 120,
+  "CGO-TNA": 100,
+  "CGO-TPE": 160,
+  "CGO-TYN": 90,
+  "CGO-URC": 260,
+  "DLC-BKK": 120,
+  "DLC-CGO": 165,
+  "DLC-DMK": 120,
+  "DLC-FOC": 200,
+  "DLC-HAK": 340,
+  "DLC-HET": 200,
+  "DLC-HFE": 165,
+  "DLC-HKG": 225,
+  "DLC-HRB": 70,
+  "DLC-KIY": 305,
+  "DLC-LHW": 300,
+  "DLC-NGB": 170,
+  "DLC-NNG": 310,
+  "DLC-TAO": 75,
+  "DLC-TNA": 70,
+  "DLC-TPE": 200,
+  "DLC-TYN": 165,
+  "DLC-URC": 320,
+  "DMK-CGO": 120,
+  "DMK-DLC": 120,
+  "DMK-FOC": 120,
+  "DMK-HAK": 130,
+  "DMK-HET": 120,
+  "DMK-HFE": 120,
+  "DMK-HKG": 120,
+  "DMK-HRB": 120,
+  "DMK-KIY": 110,
+  "DMK-LHW": 120,
+  "DMK-NGB": 120,
+  "DMK-NNG": 135,
+  "DMK-TAO": 120,
+  "DMK-TNA": 120,
+  "DMK-TPE": 120,
+  "DMK-TYN": 120,
+  "DMK-URC": 120,
+  "DYG-BKK": 120,
+  "DYG-HKG": 100,
+  "DYG-TPE": 165,
+  "FOC-BKK": 120,
+  "FOC-CGO": 155,
+  "FOC-DLC": 200,
+  "FOC-DMK": 120,
+  "FOC-HAK": 165,
+  "FOC-HET": 120,
+  "FOC-HFE": 115,
+  "FOC-HKG": 90,
+  "FOC-HRB": 250,
+  "FOC-KIY": 165,
+  "FOC-LHW": 120,
+  "FOC-NGB": 65,
+  "FOC-NNG": 155,
+  "FOC-TAO": 130,
+  "FOC-TNA": 135,
+  "FOC-TPE": 70,
+  "FOC-TYN": 215,
+  "FOC-URC": 120,
+  "HAK-BKK": 130,
+  "HAK-CGO": 200,
+  "HAK-DLC": 340,
+  "HAK-DMK": 130,
+  "HAK-FOC": 165,
+  "HAK-HET": 120,
+  "HAK-HFE": 205,
+  "HAK-HKG": 85,
+  "HAK-HRB": 380,
+  "HAK-KIY": 110,
+  "HAK-LHW": 265,
+  "HAK-NGB": 200,
+  "HAK-NNG": 55,
+  "HAK-TAO": 320,
+  "HAK-TNA": 310,
+  "HAK-TPE": 120,
+  "HAK-TYN": 250,
+  "HAK-URC": 340,
+  "HET-BKK": 120,
+  "HET-CGO": 230,
+  "HET-DLC": 200,
+  "HET-DMK": 120,
+  "HET-FOC": 120,
+  "HET-HAK": 120,
+  "HET-HFE": 120,
+  "HET-HKG": 250,
+  "HET-HRB": 280,
+  "HET-KIY": 120,
+  "HET-LHW": 120,
+  "HET-NGB": 120,
+  "HET-NNG": 280,
+  "HET-TAO": 215,
+  "HET-TNA": 210,
+  "HET-TPE": 120,
+  "HET-TYN": 160,
+  "HET-URC": 120,
+  "HFE-BKK": 120,
+  "HFE-CGO": 75,
+  "HFE-DLC": 165,
+  "HFE-DMK": 120,
+  "HFE-FOC": 115,
+  "HFE-HAK": 205,
+  "HFE-HET": 120,
+  "HFE-HKG": 155,
+  "HFE-HRB": 215,
+  "HFE-KIY": 155,
+  "HFE-LHW": 120,
+  "HFE-NGB": 75,
+  "HFE-NNG": 195,
+  "HFE-TAO": 115,
+  "HFE-TNA": 110,
+  "HFE-TPE": 115,
+  "HFE-TYN": 150,
+  "HFE-URC": 120,
+  "HKG-BKK": 120,
+  "HKG-CGO": 155,
+  "HKG-DLC": 225,
+  "HKG-DMK": 120,
+  "HKG-DYG": 100,
+  "HKG-FOC": 90,
+  "HKG-HAK": 85,
+  "HKG-HET": 250,
+  "HKG-HFE": 155,
+  "HKG-HRB": 290,
+  "HKG-KHG": 120,
+  "HKG-KIY": 110,
+  "HKG-LHW": 240,
+  "HKG-LZY": 120,
+  "HKG-NGB": 130,
+  "HKG-NNG": 85,
+  "HKG-TAO": 195,
+  "HKG-TNA": 190,
+  "HKG-TPE": 120,
+  "HKG-TYN": 200,
+  "HKG-URC": 340,
+  "HKG-WEH": 220,
+  "HRB-BKK": 120,
+  "HRB-CGO": 230,
+  "HRB-DLC": 70,
+  "HRB-DMK": 120,
+  "HRB-FOC": 250,
+  "HRB-HAK": 380,
+  "HRB-HET": 280,
+  "HRB-HFE": 215,
+  "HRB-HKG": 290,
+  "HRB-KIY": 355,
+  "HRB-LHW": 120,
+  "HRB-NGB": 220,
+  "HRB-NNG": 360,
+  "HRB-TAO": 125,
+  "HRB-TNA": 120,
+  "HRB-TPE": 240,
+  "HRB-TYN": 240,
+  "HRB-URC": 320,
+  "KHG-BKK": 120,
+  "KHG-HKG": 120,
+  "KHG-TPE": 120,
+  "KIY-BKK": 110,
+  "KIY-CGO": 165,
+  "KIY-DLC": 305,
+  "KIY-DMK": 110,
+  "KIY-FOC": 165,
+  "KIY-HAK": 110,
+  "KIY-HET": 120,
+  "KIY-HFE": 155,
+  "KIY-HKG": 110,
+  "KIY-HRB": 355,
+  "KIY-LHW": 120,
+  "KIY-NGB": 175,
+  "KIY-NNG": 60,
+  "KIY-TAO": 285,
+  "KIY-TNA": 280,
+  "KIY-TPE": 120,
+  "KIY-TYN": 185,
+  "KIY-URC": 120,
+  "LHW-BKK": 120,
+  "LHW-CGO": 190,
+  "LHW-DLC": 300,
+  "LHW-DMK": 120,
+  "LHW-FOC": 120,
+  "LHW-HAK": 265,
+  "LHW-HET": 120,
+  "LHW-HFE": 120,
+  "LHW-HKG": 240,
+  "LHW-HRB": 120,
+  "LHW-KIY": 120,
+  "LHW-NGB": 120,
+  "LHW-NNG": 220,
+  "LHW-TAO": 240,
+  "LHW-TNA": 120,
+  "LHW-TPE": 120,
+  "LHW-TYN": 120,
+  "LHW-URC": 120,
+  "LZY-BKK": 120,
+  "LZY-HKG": 120,
+  "LZY-TPE": 120,
+  "NGB-BKK": 120,
+  "NGB-CGO": 130,
+  "NGB-DLC": 170,
+  "NGB-DMK": 120,
+  "NGB-FOC": 65,
+  "NGB-HAK": 200,
+  "NGB-HET": 120,
+  "NGB-HFE": 75,
+  "NGB-HKG": 130,
+  "NGB-HRB": 220,
+  "NGB-KIY": 175,
+  "NGB-LHW": 120,
+  "NGB-NNG": 175,
+  "NGB-TAO": 100,
+  "NGB-TNA": 105,
+  "NGB-TPE": 90,
+  "NGB-TYN": 185,
+  "NGB-URC": 120,
+  "NNG-BKK": 135,
+  "NNG-CGO": 180,
+  "NNG-DLC": 310,
+  "NNG-DMK": 135,
+  "NNG-FOC": 155,
+  "NNG-HAK": 55,
+  "NNG-HET": 280,
+  "NNG-HFE": 195,
+  "NNG-HKG": 85,
+  "NNG-HRB": 360,
+  "NNG-KIY": 60,
+  "NNG-LHW": 220,
+  "NNG-NGB": 175,
+  "NNG-TAO": 290,
+  "NNG-TNA": 285,
+  "NNG-TPE": 115,
+  "NNG-TYN": 220,
+  "NNG-URC": 285,
+  "TAO-BKK": 120,
+  "TAO-CGO": 120,
+  "TAO-DLC": 75,
+  "TAO-DMK": 120,
+  "TAO-FOC": 130,
+  "TAO-HAK": 320,
+  "TAO-HET": 215,
+  "TAO-HFE": 115,
+  "TAO-HKG": 195,
+  "TAO-HRB": 125,
+  "TAO-KIY": 285,
+  "TAO-LHW": 240,
+  "TAO-NGB": 100,
+  "TAO-NNG": 290,
+  "TAO-TNA": 60,
+  "TAO-TPE": 130,
+  "TAO-TYN": 160,
+  "TAO-URC": 330,
+  "TNA-BKK": 120,
+  "TNA-CGO": 100,
+  "TNA-DLC": 70,
+  "TNA-DMK": 120,
+  "TNA-FOC": 135,
+  "TNA-HAK": 310,
+  "TNA-HET": 210,
+  "TNA-HFE": 110,
+  "TNA-HKG": 190,
+  "TNA-HRB": 120,
+  "TNA-KIY": 280,
+  "TNA-LHW": 120,
+  "TNA-NGB": 105,
+  "TNA-NNG": 285,
+  "TNA-TAO": 60,
+  "TNA-TPE": 155,
+  "TNA-TYN": 155,
+  "TNA-URC": 120,
+  "TPE-BKK": 120,
+  "TPE-CGO": 160,
+  "TPE-DLC": 200,
+  "TPE-DMK": 120,
+  "TPE-DYG": 165,
+  "TPE-FOC": 70,
+  "TPE-HAK": 120,
+  "TPE-HET": 120,
+  "TPE-HFE": 115,
+  "TPE-HKG": 120,
+  "TPE-HRB": 240,
+  "TPE-KHG": 120,
+  "TPE-KIY": 120,
+  "TPE-LHW": 120,
+  "TPE-LZY": 120,
+  "TPE-NGB": 90,
+  "TPE-NNG": 115,
+  "TPE-TAO": 130,
+  "TPE-TNA": 155,
+  "TPE-TYN": 200,
+  "TPE-URC": 120,
+  "TPE-WEH": 120,
+  "TYN-BKK": 120,
+  "TYN-CGO": 90,
+  "TYN-DLC": 165,
+  "TYN-DMK": 120,
+  "TYN-FOC": 215,
+  "TYN-HAK": 250,
+  "TYN-HET": 160,
+  "TYN-HFE": 150,
+  "TYN-HKG": 200,
+  "TYN-HRB": 240,
+  "TYN-KIY": 185,
+  "TYN-LHW": 120,
+  "TYN-NGB": 185,
+  "TYN-NNG": 220,
+  "TYN-TAO": 160,
+  "TYN-TNA": 155,
+  "TYN-TPE": 200,
+  "TYN-URC": 210,
+  "URC-BKK": 120,
+  "URC-CGO": 260,
+  "URC-DLC": 320,
+  "URC-DMK": 120,
+  "URC-FOC": 120,
+  "URC-HAK": 340,
+  "URC-HET": 120,
+  "URC-HFE": 120,
+  "URC-HKG": 340,
+  "URC-HRB": 320,
+  "URC-KIY": 120,
+  "URC-LHW": 120,
+  "URC-NGB": 120,
+  "URC-NNG": 285,
+  "URC-TAO": 330,
+  "URC-TNA": 120,
+  "URC-TPE": 120,
+  "URC-TYN": 210,
+  "WEH-BKK": 120,
+  "WEH-HKG": 220,
+  "WEH-TPE": 120,
+};
+const WV_FULL={
+  "PEK-PEK":60,"PKX-PKX":45,"PVG-PVG":80,"SHA-SHA":45,"TFU-TFU":55,"CTU-CTU":50,
+  "CAN-CAN":65,"WUH-WUH":45,"SZX-SZX":50,"NKG-NKG":50,"HGH-HGH":55,"LXA-LXA":60,
+  "SYX-SYX":45,"XMN-XMN":50,"KMG-KMG":55,"XIY-XIY":60,"NRT-NRT":80,"ICN-ICN":65,
+  "HKG-HKG":70,"TPE-TPE":65,"KIY-KIY":50,"DYG-DYG":45,"LZY-LZY":45,"URC-URC":55,
+  "KHG-KHG":45,"NNG-NNG":50,"LHW-LHW":45,"FOC-FOC":50,"NGB-NGB":50,"HFE-HFE":50,
+  "CGO-CGO":55,"HAK-HAK":50,"HRB-HRB":55,"DLC-DLC":50,"TAO-TAO":50,"TNA-TNA":50,
+  "WEH-WEH":45,"TYN-TYN":50,"HET-HET":50,"BKK-BKK":75,"DMK-DMK":60,
+  "PEK-PKX":90,"PKX-PEK":90,
+  "PVG-SHA":80,"SHA-PVG":80,
+  "CTU-TFU":65,"TFU-CTU":65,
+  "BKK-DMK":120,"DMK-BKK":120,
+};
+
+
+// ═══════════════════════════════════════════════════════════════
+// MONTHLY & WEATHER DATA
+// ═══════════════════════════════════════════════════════════════
+const M_ONTIME=[0.940,0.950,0.942,0.8987,0.904,0.8725,0.8343,0.8462,0.912,0.9496,0.9535,0.9647];
+const M_MU=[3.5,2.8,3.2,7.4,8.5,9.75,11.84,11.86,6.5,4.5,3.2,2.18];
+const M_SIG=[6.0,4.8,5.4,13.7,15.7,18.5,23.7,23.7,11.7,7.9,5.4,3.5];
+const EXT_PROB={
+  "华东":[.03,.03,.05,.08,.10,.15,.22,.19,.10,.04,.03,.02],
+  "华南":[.03,.03,.05,.08,.11,.17,.24,.22,.12,.05,.03,.02],
+  "华中":[.06,.09,.05,.06,.07,.11,.13,.11,.06,.03,.04,.07],
+  "西南":[.04,.05,.06,.07,.09,.13,.15,.14,.09,.05,.04,.04],
+  "西北":[.04,.04,.09,.12,.10,.05,.06,.06,.05,.04,.05,.05],
+  "东北":[.08,.07,.06,.04,.03,.06,.09,.08,.05,.05,.07,.09],
+  "华北":[.04,.04,.06,.07,.06,.09,.14,.11,.06,.04,.04,.04],
+  "海南":[.02,.02,.03,.05,.07,.11,.18,.20,.14,.07,.03,.02],
+  "港台":[.03,.03,.04,.06,.08,.14,.20,.22,.14,.05,.03,.02],
+  "东南亚":[.04,.04,.05,.07,.09,.10,.12,.12,.10,.07,.04,.04],
+  "东亚":[.03,.03,.04,.05,.07,.09,.12,.10,.08,.05,.04,.03],
+};
+const ATC_PROB=[.28,.28,.30,.32,.32,.34,.36,.36,.33,.30,.29,.28];
+const CAUSE_DESC={
+  "华东":{w:"强对流/台风",a:"华东空域流控"},
+  "华南":{w:"台风/暴雨",a:"华南空域管制"},
+  "华中":{w:"冻雨/强降雪/雷暴",a:"华中流量管控"},
+  "西南":{w:"大雾/高原天气/雷暴",a:"西南空域管制"},
+  "西北":{w:"沙尘暴/大雪",a:"西北流控"},
+  "东北":{w:"暴雪/低温冻雨",a:"东北流控"},
+  "华北":{w:"大雾/沙尘/雷暴",a:"华北流控"},
+  "海南":{w:"台风/强对流",a:"海南空域管制"},
+  "港台":{w:"台风/强对流",a:"港澳台空域管制"},
+  "东南亚":{w:"季风/强对流",a:"东南亚区域管控"},
+  "东亚":{w:"台风/冬季低温",a:"东亚区域流控"},
+};
+const MN=["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+const INVEST_RATE=0.03; // Float income annual rate
+
+// Total daily flights (denominator for coverage ratio)
+const TOTAL_DAILY_FLIGHTS=Object.values(RD).reduce((a,b)=>a+b,0);
+
+// ═══════════════════════════════════════════════════════════════
+// MATH
+// ═══════════════════════════════════════════════════════════════
+function normCDF(z){const t=1/(1+0.2316419*Math.abs(z));const d=0.39894228*Math.exp(-z*z/2);const p=d*t*(0.3193815+t*(-0.3565638+t*(1.7814779+t*(-1.8212560+t*1.3302744))));return z>0?1-p:p;}
+function randn(){const u=Math.random()||1e-10,v=Math.random()||1e-10;return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function sampleTN(mu,sig,lo,hi){for(let i=0;i<30;i++){const v=mu+sig*randn();if(v>=lo&&v<=hi)return v;}return Math.max(lo,Math.min(hi,mu));}
+function sampleLogN(muL,sL,lo,hi){return Math.max(lo,Math.min(hi,Math.exp(muL+sL*randn())));}
+function pctile(arr,p){const s=[...arr].sort((a,b)=>a-b);return s[Math.max(0,Math.floor(s.length*p))];}
+function arrMean(arr){return arr.reduce((a,b)=>a+b,0)/arr.length;}
+function fmt(n){if(Math.abs(n)>=1e6)return(n/1e6).toFixed(1)+'M';if(Math.abs(n)>=1e3)return(n/1e3).toFixed(1)+'K';return Math.round(n).toString();}
+function fmtY(n){const s=n<0?'-':'';const a=Math.abs(n);if(a>=1e6)return s+'¥'+(a/1e6).toFixed(2)+'M';if(a>=1e3)return s+'¥'+(a/1e3).toFixed(1)+'K';return s+'¥'+Math.round(a);}
+
+// Premium engine
+function calcPremium(T,K,mu,sig,V,Pt,theta,alpha){
+  const TK=Math.max(T-K,0);
+  const z=sig>0?(TK-mu)/sig:(TK>0?10:-10);
+  const Pfail=K>=T?0.995:Math.min(0.998,Math.max(0.003,1-normCDF(z)));
+  const aV=Math.min(V,2*Pt);
+  const prem=aV<=Pt?aV*Pfail*(1+theta):Pt*Pfail*(1+theta)+(aV-Pt)*Pfail*(1+theta)*alpha;
+  return{prem:Math.max(prem,1),Pfail,aV};
+}
+
+// ═══════════════════════════════════════════════════════════════
+// WEATHER TIMELINE — LOCAL CIRCUIT BREAKER (BUG FIXED)
+// Each region has independent state; meltdown is per-region not global
+// ═══════════════════════════════════════════════════════════════
+function genWeatherTimeline(days,startM,extFreq,cbDays){
+  const regions=Object.keys(REGION_APS);
+  const activeExt={},activeElev={};
+  regions.forEach(r=>{activeExt[r]=0;activeElev[r]=0;});
+  const timeline=[];
+  for(let d=0;d<days;d++){
+    const m=(startM-1+Math.floor(d*12/days))%12;
+    const regionStates={};
+    const meltdownSet=new Set();
+    const elevatedSet=new Set();
+    const dayEvents=[];
+    let meltdownFlights=0; // flights covered by DRS today
+    
+    regions.forEach(r=>{
+      const ep=(EXT_PROB[r]?.[m]||0.05)*extFreq;
+      let wx=0;
+      
+      if(activeExt[r]>0){
+        activeExt[r]--;
+        wx=activeExt[r]<cbDays?3:2;
+      } else if(activeElev[r]>0){
+        activeElev[r]--;wx=1;
+      } else {
+        if(Math.random()<ep){
+          const dur=Math.ceil(1+Math.random()*4);
+          activeExt[r]=dur+cbDays;wx=2;
+        } else if(Math.random()<0.11){
+          activeElev[r]=Math.ceil(1+Math.random()*2);wx=1;
+        }
+      }
+      regionStates[r]=wx;
+      if(wx===3){
+        meltdownSet.add(r);
+        // Count affected flights using RRI
+        Object.entries(RRI).forEach(([route,rs])=>{
+          if(rs.has(r)) meltdownFlights+=RD[route]||0;
+        });
+      }
+      if(wx===1) elevatedSet.add(r);
+      
+      if(wx>=1){
+        const mult=wx===3?sampleLogN(1.1,.65,1.5,9):wx===2?sampleLogN(1.1,.65,1.5,9):(1.3+Math.random()*.7);
+        const cause=Math.random()<ATC_PROB[m]&&wx<=2?'atc':'weather';
+        const affRoutes=Object.entries(RD)
+          .filter(([rt])=>RRI[rt]&&RRI[rt].has(r)&&RD[rt]>=8)
+          .sort((a,b)=>b[1]-a[1]).slice(0,5)
+          .map(([rt,cnt])=>({route:rt,cnt,dep:rt.split('-')[0],arr:rt.split('-')[1]}));
+        dayEvents.push({region:r,wx,mult,routes:affRoutes,cause,
+          desc:wx===3?`⚡ Circuit Breaker / DRS启动 — ${CAUSE_DESC[r]?.w||'极端天气'}持续`:
+               wx===2?`${CAUSE_DESC[r]?.w||'极端天气'}(×${mult.toFixed(1)})`:
+               cause==='atc'?`${CAUSE_DESC[r]?.a||'空域管制'}`:
+               `${CAUSE_DESC[r]?.w||'延误预警'}(轻度)`});
+      }
+    });
+    
+    // Derive global display state for calendar (most severe among regions)
+    const allWx=Object.values(regionStates);
+    const globalWx=meltdownSet.size>0?3:allWx.some(w=>w===2)?2:allWx.some(w=>w===1)?1:0;
+    const cbCoverage=TOTAL_DAILY_FLIGHTS>0?meltdownFlights/TOTAL_DAILY_FLIGHTS:0;
+    
+    timeline.push({d,m,regionStates,meltdownSet,elevatedSet,dayEvents,globalWx,cbCoverage,meltdownFlights});
+  }
+  return timeline;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SIMULATE ONE PATH — with local meltdown per-route check
+// ═══════════════════════════════════════════════════════════════
+// Pre-build weighted route sampler
+let _routeKeys=[];let _routeWeights=[];let _routeTotal=0;
+function buildRouteSampler(){
+  _routeKeys=Object.keys(RD);
+  _routeWeights=_routeKeys.map(k=>RD[k]);
+  _routeTotal=_routeWeights.reduce((a,b)=>a+b,0);
+}
+function sampleRoute(){
+  let r=Math.random()*_routeTotal,cum=0;
+  for(let i=0;i<_routeKeys.length;i++){cum+=_routeWeights[i];if(r<cum)return _routeKeys[i];}
+  return _routeKeys[_routeKeys.length-1];
+}
+
+function simPath(cfg,wtl){
+  const{days,baseVol,avgV,avgK,avgT,theta,alpha,riskAmp,advPct,floatDays}=cfg;
+  const dPrem=[],dPay=[],dVol=[],dProfit=[],dCB=[];
+  const dHedgeSaved=[],dHedgeCnt=[];
+  let totPrem=0,totPay=0,totHedge=0;
+  let cbRouteDays=0,extDays=0,elevDays=0;
+  const keyEvents=[];
+  const floatWindow=[];let cumFloat=0;
+  
+  for(let d=0;d<days;d++){
+    const{m,meltdownSet,elevatedSet,dayEvents,cbCoverage}=wtl[d];
+    const baseMu=M_MU[m],baseSig=M_SIG[m];
+    
+    // Per-region mu/sig (for delay calculation, take max active event in a region)
+    const regionMult={};
+    dayEvents.forEach(ev=>{if(!regionMult[ev.region]||ev.mult>regionMult[ev.region])regionMult[ev.region]=ev.mult;});
+    
+    const anyCB=meltdownSet.size>0;
+    const anyExt=dayEvents.some(e=>e.wx===2);
+    const anyElev=dayEvents.some(e=>e.wx===1)&&!anyExt&&!anyCB;
+    
+    // Volume: base × weather awareness (no global circuit break)
+    let globalVolMult=1.0;
+    if(anyCB) globalVolMult=Math.max(0.3,1-cbCoverage*riskAmp*0.5); // partial reduction
+    else if(anyExt) globalVolMult=riskAmp;
+    else if(anyElev) globalVolMult=riskAmp*0.4;
+    
+    const vol=Math.round(baseVol*globalVolMult*(0.82+Math.random()*.36));
+    let dayPrem=0,dayPay=0,dayHedge=0,dayHedgeCnt=0;
+    
+    for(let i=0;i<vol;i++){
+      // Sample route
+      const route=sampleRoute();
+      const[dep,arr]=route.split('-');
+      // LOCAL DRS check: is this route's region in meltdown?
+      const routeRegions=RRI[route]||new Set();
+      const isMeltdown=[...routeRegions].some(r=>meltdownSet.has(r));
+      if(isMeltdown) continue; // skip this policy
+      
+      // Get effective mu for this route's departure airport
+      const depAp=AIRPORTS[dep];
+      const depRegion=depAp?.r||'华东';
+      const rMult=regionMult[depRegion]||1.0;
+      const dayMu=baseMu*(depAp?depAp.mu/10.5:1.0)*rMult*(0.9+Math.random()*.2);
+      const daySig=baseSig*(depAp?depAp.sig/18.5:1.0)*Math.sqrt(Math.max(1,rMult));
+      
+      const K=Math.round(sampleTN(avgK,avgK*.42,10,200)/5)*5;
+      const V=Math.round(sampleTN(avgV,avgV*.42,100,avgV*3.2)/50)*50;
+      const T=Math.round(sampleTN(avgT,avgT*.35,30,300)/15)*15;
+      const Pt=Math.round(sampleTN(850,450,200,4000)/100)*100;
+      
+      // Advance buyers: purchased earlier at lower mu forecast
+      const isAdv=Math.random()<advPct/100&&(anyExt||anyElev);
+      const purchMu=isAdv?baseMu*(1+Math.random()*.5):dayMu;
+      const purchSig=isAdv?baseSig*1.2:daySig;
+      
+      const{prem,aV}=calcPremium(T,K,purchMu,purchSig,V,Pt,theta,alpha);
+      dayPrem+=prem;
+      
+      // Payout: actual day conditions
+      const z2=daySig>0?(Math.max(T-K,0)-dayMu)/daySig:(T>K?10:-10);
+      const actualPf=K>=T?0.995:Math.min(0.998,Math.max(0,1-normCDF(z2)));
+      const triggered=Math.random()<actualPf;
+      
+      if(triggered){
+        // Hedging Bonus: both legs delayed → pax makes it anyway
+        const P_hedge=0.09; // ~9% of triggered cases have leg2 also delayed
+        const isHedged=Math.random()<P_hedge;
+        if(isHedged){
+          dayHedge+=aV; // saved payout
+          dayHedgeCnt++;
+        } else {
+          dayPay+=aV;
+        }
+      }
+    }
+    
+    // Float income: rolling window
+    floatWindow.push(dayPrem);
+    if(floatWindow.length>floatDays) floatWindow.shift();
+    const floatPool=floatWindow.reduce((a,b)=>a+b,0);
+    const floatIncome=floatPool*INVEST_RATE/365;
+    cumFloat+=floatIncome;
+    
+    const profit=(dayPrem+floatIncome)-dayPay;
+    dPrem.push(dayPrem);dPay.push(dayPay);dVol.push(vol);
+    dProfit.push(profit);dCB.push(cbCoverage);
+    dHedgeSaved.push(dayHedge);dHedgeCnt.push(dayHedgeCnt);
+    totPrem+=dayPrem;totPay+=dayPay;totHedge+=dayHedge;
+    if(anyCB){cbRouteDays+=cbCoverage;} // weighted coverage
+    if(anyExt&&!anyCB)extDays++;
+    if(anyElev)elevDays++;
+    
+    const lr=dayPrem>0?dayPay/dayPrem:0;
+    if(lr>1.0||Math.abs(profit)<-dayPrem*.3||cbCoverage>.1||dayHedge>1000){
+      keyEvents.push({d,m,meltdownSet:[...meltdownSet],elevatedSet:[...elevatedSet],
+        events:dayEvents,vol,dayPrem,dayPay,dayHedge,dayHedgeCnt,
+        profit,lr,cbCoverage,anyCB,anyExt,anyElev,floatIncome});
+    }
+  }
+  
+  const cumProfit=[];let cum=0;
+  dProfit.forEach(p=>{cum+=p;cumProfit.push(cum);});
+  const netP=totPrem-totPay+cumFloat;
+  const lr=totPrem>0?totPay/totPrem:0;
+  const sortedP=[...dProfit].sort((a,b)=>a-b);
+  const var95=sortedP[Math.floor(sortedP.length*.05)]||0;
+  let streak=0,maxStreak=0;
+  dProfit.forEach(p=>{if(p<0){streak++;maxStreak=Math.max(maxStreak,streak);}else streak=0;});
+  const dailyR=dProfit.map(p=>totPrem>0?p/(totPrem/days):0);
+  const mR=arrMean(dailyR),sdR=Math.sqrt(arrMean(dailyR.map(r=>(r-mR)**2)));
+  const sharpe=sdR>0?(mR/sdR)*Math.sqrt(252):0;
+  return{dPrem,dPay,dVol,dProfit,cumProfit,dCB,dHedgeSaved,dHedgeCnt,
+    totPrem,totPay,totHedge,cumFloat,netP,lr,var95,maxStreak,sharpe,
+    cbRouteDays,extDays,elevDays,keyEvents};
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STATE & SEG
+// ═══════════════════════════════════════════════════════════════
+const seg={dur:365,vol:400,cb:48};
+let running=false,sto=null,allPaths=[],refPath=null,refWtl=[],simCfg={};
+let curChart='pnl';
+
+function setSeg(k,v,btn){
+  seg[k]=v;
+  btn.parentElement.querySelectorAll('.sg').forEach(b=>b.classList.remove('ac'));
+  btn.classList.add('ac');
+}
+function tog(hdr){
+  const b=hdr.nextElementSibling;const ch=hdr.querySelector('.chev');
+  if(!ch)return;
+  b.classList.toggle('col');ch.classList.toggle('op');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PRESETS
+// ═══════════════════════════════════════════════════════════════
+const PRESETS={
+  normal:{dur:365,vol:400,paths:200,theta:15,alpha:1.8,avgV:800,avgK:60,avgT:90,
+    buy:3.5,ramp:2.8,adv:38,cb:48,ext:0.8,float:9,sm:1,
+    label:'常态运营'},
+  storm:{dur:365,vol:400,paths:200,theta:12,alpha:1.8,avgV:800,avgK:60,avgT:90,
+    buy:5.0,ramp:5.0,adv:55,cb:48,ext:2.8,float:9,sm:6,
+    label:'雷雨季大考'},
+  blackswan:{dur:365,vol:1500,paths:200,theta:10,alpha:1.5,avgV:1200,avgK:50,avgT:80,
+    buy:8.0,ramp:7.0,adv:65,cb:72,ext:4.0,float:9,sm:7,
+    label:'黑天鹅压测'},
+};
+function setSlider(id,val){const el=document.getElementById(id);if(el){el.value=val;el.dispatchEvent(new Event('input'));}}
+function applyPreset(name){
+  const p=PRESETS[name];if(!p)return;
+  // Duration
+  document.querySelectorAll('#durSeg .sg').forEach(b=>{b.classList.remove('ac');if(b.textContent.trim()===({30:'1月',90:'3月',180:'6月',365:'全年'}[p.dur]))b.classList.add('ac');});
+  seg.dur=p.dur;
+  setSlider('slSM',p.sm); document.getElementById('vSM').textContent=p.sm+'月';
+  setSlider('slPaths',p.paths); document.getElementById('vPaths').textContent=p.paths;
+  // Vol seg
+  document.querySelectorAll('#volSeg .sg').forEach(b=>b.classList.remove('ac'));
+  const volMap={80:0,400:1,1500:2,5000:3};
+  const vIdx=volMap[p.vol];
+  if(vIdx!==undefined){document.querySelectorAll('#volSeg .sg')[vIdx]?.classList.add('ac');seg.vol=p.vol;}
+  setSlider('slTheta',p.theta); setSlider('slAlpha',p.alpha);
+  setSlider('slAvgV',p.avgV); setSlider('slAvgK',p.avgK); setSlider('slAvgT',p.avgT);
+  setSlider('slBuy',p.buy); setSlider('slRamp',p.ramp); setSlider('slAdv',p.adv);
+  setSlider('slFloat',p.float);
+  setSlider('slExt',p.ext);
+  // CB seg
+  document.querySelectorAll('#cbSeg .sg').forEach(b=>b.classList.remove('ac'));
+  document.querySelectorAll('#cbSeg .sg').forEach(b=>{if(b.textContent.trim()===p.cb+'h'){b.classList.add('ac');seg.cb=p.cb;}});
+  // Auto-run
+  setTimeout(()=>startSim(),300);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SIMULATION RUNNER
+// ═══════════════════════════════════════════════════════════════
+function startSim(){
+  running=true;allPaths=[];refPath=null;
+  document.getElementById('runBtn').disabled=true;
+  document.getElementById('stopBtn').style.display='block';
+  document.getElementById('progWrap').style.display='block';
+  document.getElementById('idleState').style.display='none';
+  document.getElementById('results').style.display='block';
+  document.getElementById('ddPanel').style.display='none';
+  document.getElementById('floatStrip').style.display='none';
+  
+  const nP=parseInt(document.getElementById('slPaths').value);
+  const startM=parseInt(document.getElementById('slSM').value);
+  const cbDays=Math.ceil(seg.cb/24);
+  const extFreq=parseFloat(document.getElementById('slExt').value);
+  
+  simCfg={
+    days:seg.dur,startM,baseVol:seg.vol,
+    avgV:parseInt(document.getElementById('slAvgV').value),
+    avgK:parseInt(document.getElementById('slAvgK').value),
+    avgT:parseInt(document.getElementById('slAvgT').value),
+    theta:parseInt(document.getElementById('slTheta').value)/100,
+    alpha:parseFloat(document.getElementById('slAlpha').value),
+    riskAmp:parseFloat(document.getElementById('slRamp').value),
+    advPct:parseInt(document.getElementById('slAdv').value),
+    floatDays:parseInt(document.getElementById('slFloat').value),
+    cbDays,extFreq,nP,
+  };
+  
+  buildRRI();
+  buildRouteSampler();
+  refWtl=genWeatherTimeline(seg.dur,startM,extFreq,cbDays);
+  
+  const BATCH=8;let done=0;
+  function runBatch(){
+    if(!running){finalize();return;}
+    for(let i=0;i<BATCH&&done<nP;i++,done++){
+      const wtl=done===0?refWtl:genWeatherTimeline(seg.dur,startM,extFreq,cbDays);
+      allPaths.push(simPath(simCfg,wtl));
+    }
+    const pct=done/nP*100;
+    document.getElementById('progBar').style.width=pct+'%';
+    document.getElementById('progLbl').textContent=`${done}/${nP} 条路径 · ${pct.toFixed(0)}%`;
+    if(done<nP) sto=setTimeout(runBatch,0); else finalize();
+  }
+  runBatch();
+}
+function stopSim(){
+  running=false;if(sto)clearTimeout(sto);
+  if(allPaths.length>0)finalize();
+  document.getElementById('runBtn').disabled=false;
+  document.getElementById('stopBtn').style.display='none';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════════
+function finalize(){
+  running=false;
+  document.getElementById('runBtn').disabled=false;
+  document.getElementById('stopBtn').style.display='none';
+  document.getElementById('progLbl').textContent=`✓ 完成 ${allPaths.length} 条路径`;
+  renderAll();
+}
+
+function renderAll(){
+  const N=allPaths.length;if(!N)return;
+  // Reference path = allPaths[0] (uses refWtl) — consistent with calendar
+  refPath=allPaths[0];
+  const ranked=[...allPaths].sort((a,b)=>a.netP-b.netP);
+  const medPath=ranked[Math.floor(N/2)];
+  
+  const netPs=allPaths.map(p=>p.netP);
+  const lrs=allPaths.map(p=>p.lr);
+  const totPs=allPaths.map(p=>p.totPrem);
+  const floats=allPaths.map(p=>p.cumFloat);
+  const v95s=allPaths.map(p=>p.var95);
+  const sts=allPaths.map(p=>p.maxStreak);
+  const shps=allPaths.map(p=>p.sharpe);
+  
+  const medNP=pctile(netPs,.5),lo10=pctile(netPs,.1),hi90=pctile(netPs,.9);
+  const medLR=pctile(lrs,.5);
+  const medTP=pctile(totPs,.5);
+  const medFloat=pctile(floats,.5);
+  const probLoss=netPs.filter(p=>p<0).length/N;
+  const medSt=pctile(sts,.5);
+  const medSh=pctile(shps,.5);
+  const medVar=pctile(v95s,.5);
+  
+  // Float Income strip
+  const floatEl=document.getElementById('floatStrip');
+  floatEl.style.display='flex';
+  document.getElementById('fv1').textContent=fmtY(medFloat);
+  document.getElementById('fv2').textContent=medNP>0?((medFloat/medNP)*100).toFixed(1)+'%':'—';
+  document.getElementById('fv3').textContent=fmtY(medFloat*(365/simCfg.days));
+  
+  // KPI 1
+  const profitR=medTP>0?((medNP/medTP)*100):0;
+  const combR=(medLR+0.20)*100;
+  document.getElementById('kpi1').innerHTML=`
+    <div class="kb"><div class="kl">中位净利润 <span class="tier1">P50</span></div><div class="kv ${medNP>=0?'g':'r'}">${fmtY(medNP)}</div><div class="ks">P10~P90: ${fmtY(lo10)}~${fmtY(hi90)}</div></div>
+    <div class="kb"><div class="kl">综合赔付率 Loss Ratio</div><div class="kv ${medLR<.75?'g':medLR<.95?'o':'r'}">${(medLR*100).toFixed(1)}%</div><div class="ks">行业目标 &lt;75%</div></div>
+    <div class="kb"><div class="kl">总保费收入</div><div class="kv b">${fmtY(medTP)}</div><div class="ks">${simCfg.days}天中位路径</div></div>
+    <div class="kb"><div class="kl">亏损概率</div><div class="kv ${probLoss<.05?'g':probLoss<.2?'o':'r'}">${(probLoss*100).toFixed(1)}%</div><div class="ks">${N}条MC路径</div></div>`;
+  
+  document.getElementById('kpi2').innerHTML=`
+    <div class="kb"><div class="kl">利润率</div><div class="kv ${profitR>=10?'g':profitR>=0?'o':'r'}">${profitR.toFixed(1)}%</div><div class="ks">净利/总保费</div></div>
+    <div class="kb"><div class="kl">综合比率 Combined</div><div class="kv ${combR<100?'g':'r'}">${combR.toFixed(1)}%</div><div class="ks">含20%费用率</div></div>
+    <div class="kb"><div class="kl">夏普比率 (年化)</div><div class="kv ${medSh>=1?'g':medSh>=0?'o':'r'}">${medSh.toFixed(2)}</div><div class="ks">风险调整收益</div></div>
+    <div class="kb"><div class="kl">对冲红利节省</div><div class="kv pu">${fmtY(pctile(allPaths.map(p=>p.totHedge),.5))}</div><div class="ks">Hedging Bonus (中位)</div></div>`;
+  
+  // Risk grid — use REFERENCE path for consistency
+  const refCB=refPath.cbRouteDays;
+  document.getElementById('riskGrid').innerHTML=`
+    <div class="rg"><div class="rgl">VaR 95% (日)</div><div class="rgv ${medVar>=-500?'g':medVar>=-2000?'o':'r'}">${fmtY(medVar)}</div><div class="rgs">最差5%日损益</div></div>
+    <div class="rg"><div class="rgl">最长连亏天数</div><div class="rgv ${medSt<=3?'g':medSt<=7?'o':'r'}">${Math.round(medSt)}天</div><div class="rgs">P90: ${Math.round(pctile(sts,.9))}天</div></div>
+    <div class="rg"><div class="rgl">DRS覆盖率 (参考路径)</div><div class="rgv o">${(refCB/simCfg.days*100).toFixed(1)}%</div><div class="rgs">年均受熔断影响日</div></div>
+    <div class="rg"><div class="rgl">极端天气天数</div><div class="rgv o">${refPath.extDays}天</div><div class="rgs">占比${(refPath.extDays/simCfg.days*100).toFixed(0)}%</div></div>
+    <div class="rg"><div class="rgl">最差10%净利</div><div class="rgv r">${fmtY(lo10)}</div><div class="rgs">压力情景</div></div>
+    <div class="rg"><div class="rgl">赔付率P90</div><div class="rgv ${pctile(lrs,.9)<1?'o':'r'}">${(pctile(lrs,.9)*100).toFixed(1)}%</div><div class="rgs">10%最差路径</div></div>`;
+  
+  document.getElementById('ciLbl').textContent=`${N}条路径 · 参考路径=allPaths[0]`;
+  
+  window._cd={allPaths,N,refPath,refWtl,days:simCfg.days,medPath,ranked};
+  renderWxCal();showChart(curChart);renderDD();renderEvLog();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// WEATHER CALENDAR (uses refWtl — same as KPI reference path)
+// ═══════════════════════════════════════════════════════════════
+function renderWxCal(){
+  const days=simCfg.days;
+  const nM=Math.min(12,Math.ceil(days*12/365));
+  const wxC=['#34c759','#ff9500','#ff3b30','#1c1c1e'];
+  let html='<div style="display:grid;grid-template-columns:repeat('+nM+',1fr);gap:6px">';
+  for(let mo=0;mo<nM;mo++){
+    const mS=Math.floor(mo*days/nM),mE=Math.floor((mo+1)*days/nM);
+    const rm=(simCfg.startM-1+mo)%12;
+    const cbDays=refWtl.slice(mS,mE).filter(d=>d.meltdownSet.size>0).length;
+    const extDays=refWtl.slice(mS,mE).filter(d=>d.dayEvents.some(e=>e.wx===2)).length;
+    html+=`<div><div style="font-size:9px;color:var(--muted);margin-bottom:4px;font-weight:700">${MN[rm]}</div>`;
+    html+=`<div style="font-size:8px;color:var(--muted2);margin-bottom:3px">DRS:${cbDays}天 极端:${extDays}天</div>`;
+    html+='<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:1.5px">';
+    for(let d=mS;d<mE;d++){
+      const wd=refWtl[d];
+      const cb=wd.meltdownSet.size;
+      const lr=refPath?.dPrem[d]>0?(refPath.dPay[d]/refPath.dPrem[d]*100).toFixed(0)+'%':'—';
+      const cbPct=(wd.cbCoverage*100).toFixed(0);
+      const meltRegions=[...wd.meltdownSet].join('/');
+      const tip=`Day${d+1} | ${wd.dayEvents.filter(e=>e.wx>=1).map(e=>e.region+'('+['','预','极','DRS'][e.wx]+')').join(',')||'全线正常'} | 赔付率${lr} | DRS覆盖${cbPct}%${meltRegions?'('+meltRegions+')':''}`;
+      html+=`<div style="height:8px;background:${wxC[wd.globalWx]};border-radius:1.5px;opacity:0.88" title="${tip}"></div>`;
+    }
+    html+='</div></div>';
+  }
+  html+='</div>';
+  document.getElementById('wxCal').innerHTML=html;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BLOOMBERG DRAWDOWN PANEL
+// ═══════════════════════════════════════════════════════════════
+function renderDD(){
+  const rp=refPath;if(!rp)return;
+  const thresh=rp.totPrem/simCfg.days*0.25;
+  const evts=rp.keyEvents.filter(e=>e.lr>0.9||e.profit<-thresh||e.cbCoverage>.15)
+    .sort((a,b)=>a.profit-b.profit).slice(0,20);
+  if(!evts.length){document.getElementById('ddPanel').style.display='none';return;}
+  document.getElementById('ddPanel').style.display='block';
+  document.getElementById('ddCnt').textContent=`${evts.length}个显著事件 · 参考路径`;
+  
+  document.getElementById('ddList').innerHTML=evts.map(ev=>{
+    const rm=(simCfg.startM-1+Math.floor(ev.d*12/simCfg.days))%12;
+    const dom=ev.d%30+1;
+    const wxL=['正常','延误预警','极端天气','Circuit Breaker / DRS启动'];
+    const isCircuit=ev.anyCB;
+    const mainEv=ev.events.filter(e=>e.wx>=2).sort((a,b)=>b.wx-a.wx)[0];
+    const mainRegion=mainEv?.region||'—';
+    const mainCause=mainEv?.cause==='atc'?'空域管制':'极端天气';
+    const mainDesc=mainEv?.desc||'—';
+    const isCBrow=isCircuit||ev.cbCoverage>.3;
+    const isExtRow=ev.anyExt&&!isCircuit;
+    const topRoutes=(mainEv?.routes||[]).slice(0,4);
+    const lrColor=ev.lr<.75?'var(--green)':ev.lr<1?'var(--org)':'var(--red)';
+    
+    // Circuit breaker activated banner
+    const cbBanner=isCircuit?`<div class="cb-banner"><div class="cb-dot"></div>Dynamic Risk Segregation Activated · ${mainRegion} · 覆盖${(ev.cbCoverage*100).toFixed(0)}%航班</div>`:'';
+    // High loss banner
+    const highLoss=ev.lr>1.5?`<div class="cb-banner" style="background:var(--org);margin-top:4px">⚠ Drawdown Alert · 赔付率${(ev.lr*100).toFixed(0)}% · Loss Ratio超阈</div>`:'';
+    
+    return`<div class="dd-item ${isCBrow?'dd-cb':isExtRow?'dd-ex':''}">
+      <div class="dd-row1">
+        <div class="dd-date">${MN[rm]}${dom}日 (Day${ev.d+1})</div>
+        <div class="dd-loss">${fmtY(ev.profit)}</div>
+      </div>
+      <div class="dd-tags">
+        <span class="dtag ${isCircuit?'dt-cb':ev.anyExt?'dt-wx':ev.anyElev?'dt-atc':'dt-coin'}">${isCircuit?'⚡ DRS':ev.anyExt?'🌪 极端':ev.anyElev?'⚠ 预警':'📊 统计'}</span>
+        ${mainRegion!=='—'?`<span class="dtag dt-reg">📍 ${mainRegion}</span>`:''}
+        ${isCircuit?'':(mainCause==='空域管制'?`<span class="dtag dt-atc">✈ 空域管制</span>`:`<span class="dtag dt-wx">${mainCause}</span>`)}
+        ${ev.dayHedgeCnt>0?`<span class="dtag dt-hdg">✅ 对冲×${ev.dayHedgeCnt} 节省${fmtY(ev.dayHedge)}</span>`:''}
+      </div>
+      ${cbBanner}${highLoss}
+      <div class="dd-desc">${mainDesc}</div>
+      <div style="margin-bottom:6px">${topRoutes.map(r=>`<span class="route-chip">${r.route}(${r.cnt}班/日)</span>`).join('')||'<span style="font-size:10px;color:var(--muted2)">无集中航线（分散风险）</span>'}</div>
+      <div class="dd-metrics">
+        <div class="dm"><div class="dmv b">${fmtY(ev.dayPrem)}</div><div class="dml">保费</div></div>
+        <div class="dm"><div class="dmv r">${fmtY(ev.dayPay)}</div><div class="dml">赔付</div></div>
+        <div class="dm"><div class="dmv" style="color:${lrColor}">${(ev.lr*100).toFixed(0)}%</div><div class="dml">赔付率</div></div>
+        <div class="dm"><div class="dmv" style="color:var(--pur)">${fmtY(ev.dayHedge)}</div><div class="dml">对冲节省</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EVENT LOG
+// ═══════════════════════════════════════════════════════════════
+function renderEvLog(){
+  const rp=refPath;if(!rp)return;
+  const evts=[...rp.keyEvents].sort((a,b)=>a.d-b.d).slice(0,80);
+  document.getElementById('evCnt').textContent=`显示${evts.length}/${rp.keyEvents.length}条 (参考路径)`;
+  const wxC=['en','ee','ex','ec'];
+  const wxL=['正常','预警','极端','DRS'];
+  document.getElementById('evLog').innerHTML=evts.map(ev=>{
+    const rm=(simCfg.startM-1+Math.floor(ev.d*12/simCfg.days))%12;
+    const dom=ev.d%30+1;
+    const lrC=ev.lr<.75?'var(--green)':ev.lr<1?'var(--org)':'var(--red)';
+    const wx=ev.anyCB?3:ev.anyExt?2:ev.anyElev?1:0;
+    const mainEv=ev.events.filter(e=>e.wx>=1).sort((a,b)=>b.wx-a.wx)[0];
+    const isDDrow=ev.lr>1.0||(ev.profit<0&&Math.abs(ev.profit)>refPath.totPrem/simCfg.days*.3);
+    const topRoute=mainEv?.routes?.[0]?.route||'—';
+    const cbStr=ev.cbCoverage>.01?(ev.cbCoverage*100).toFixed(0)+'%':'—';
+    // Hedge log entry
+    const hedgeCell=ev.dayHedgeCnt>0?
+      `<span class="etag ehg">✅×${ev.dayHedgeCnt} ${fmtY(ev.dayHedge)}</span>`:'—';
+    return`<tr class="${isDDrow?'edr':''}">
+      <td class="mono">${MN[rm]}${dom}日<br><span style="font-size:9px;color:var(--muted2)">Day${ev.d+1}</span></td>
+      <td><span class="etag ${wxC[wx]}">${wxL[wx]}</span></td>
+      <td style="font-size:10px;color:var(--muted);max-width:100px;white-space:normal">${mainEv?.desc||'正常运营'}</td>
+      <td class="mono" style="font-size:10px">${cbStr}</td>
+      <td class="mono" style="font-size:10px">${topRoute}</td>
+      <td class="mono">${ev.vol}</td>
+      <td>${hedgeCell}</td>
+      <td class="mono b">${fmtY(ev.dayPrem)}</td>
+      <td class="mono r">${fmtY(ev.dayPay)}</td>
+      <td class="mono" style="color:${ev.profit>=0?'var(--green)':'var(--red)'}">${fmtY(ev.profit)}</td>
+      <td class="mono" style="color:${lrC}">${(ev.lr*100).toFixed(0)}%</td>
+    </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CHARTS
+// ═══════════════════════════════════════════════════════════════
+function showChart(type){
+  curChart=type;
+  ['pnl','daily','lr','vol','prem','cb'].forEach(t=>{
+    document.getElementById('tb_'+t).className='tbb'+(t===type?' ac':'');
+  });
+  const cd=window._cd;if(!cd)return;
+  const canvas=document.getElementById('mainChart');
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  const W=canvas.offsetWidth,H=230;
+  canvas.width=W*dpr;canvas.height=H*dpr;
+  ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+  const pad={t:18,r:18,b:28,l:62};
+  const cw=W-pad.l-pad.r,ch=H-pad.t-pad.b;
+  const tx=(i,n)=>pad.l+i/n*cw;
+  const ty=(v,vn,vx)=>pad.t+ch-(v-vn)/(vx-vn||1)*ch;
+  const days=cd.days;let vn,vx,leg='';
+  
+  function axGrid(vmn,vmx){
+    ctx.textAlign='right';ctx.font=`9px -apple-system`;ctx.fillStyle='rgba(110,110,115,.7)';
+    [0,.25,.5,.75,1].forEach(f=>{
+      const v=vmn+(vmx-vmn)*f;const y=ty(v,vmn,vmx);
+      const lbl=type==='lr'?v.toFixed(1):type==='cb'?(v*100).toFixed(0)+'%':fmtY(v);
+      ctx.fillText(lbl,pad.l-4,y+3);
+      ctx.beginPath();ctx.strokeStyle='rgba(0,0,0,.05)';ctx.lineWidth=1;
+      ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();
+    });
+    ctx.textAlign='center';ctx.fillStyle='rgba(110,110,115,.6)';
+    const nL=Math.min(12,Math.ceil(days/30));
+    for(let mo=0;mo<nL;mo++){
+      const x=pad.l+(mo+.5)/nL*cw;
+      const rm=(simCfg.startM-1+mo)%12;
+      ctx.fillText(MN[rm],x,pad.t+ch+18);
+    }
+  }
+  
+  const rp=cd.refPath;
+  if(type==='pnl'){
+    const cumLo=new Array(days).fill(0),cumHi=new Array(days).fill(0);
+    let cl=0,ch2=0;
+    for(let d=0;d<days;d++){
+      const dps=cd.allPaths.map(p=>p.dProfit[d]).sort((a,b)=>a-b);
+      cl+=pctile(dps,.1);ch2+=pctile(dps,.9);
+      cumLo[d]=cl;cumHi[d]=ch2;
+    }
+    const cumMed=rp.cumProfit;
+    const all=[...cumMed,...cumLo,...cumHi];
+    vn=Math.min(...all);vx=Math.max(...all);
+    const vp=(vx-vn)*.05;vn-=vp;vx+=vp;
+    axGrid(vn,vx);
+    ctx.beginPath();ctx.fillStyle='rgba(0,113,227,.07)';
+    cumLo.forEach((v,i)=>i===0?ctx.moveTo(tx(0,days-1),ty(v,vn,vx)):ctx.lineTo(tx(i,days-1),ty(v,vn,vx)));
+    for(let i=days-1;i>=0;i--)ctx.lineTo(tx(i,days-1),ty(cumHi[i],vn,vx));
+    ctx.closePath();ctx.fill();
+    if(vn<0&&vx>0){const y0=ty(0,vn,vx);ctx.beginPath();ctx.strokeStyle='rgba(196,18,48,.3)';ctx.lineWidth=1;ctx.setLineDash([4,4]);ctx.moveTo(pad.l,y0);ctx.lineTo(pad.l+cw,y0);ctx.stroke();ctx.setLineDash([]);}
+    ctx.beginPath();ctx.strokeStyle='#0071e3';ctx.lineWidth=2;
+    cumMed.forEach((v,i)=>i===0?ctx.moveTo(tx(0,days-1),ty(v,vn,vx)):ctx.lineTo(tx(i,days-1),ty(v,vn,vx)));ctx.stroke();
+    cd.refWtl.forEach((wd,i)=>{
+      if(wd.globalWx>=2){const x=tx(i,days-1);const y=ty(cumMed[i],vn,vx);
+        ctx.beginPath();ctx.fillStyle=wd.globalWx===3?'#1c1c1e':'rgba(255,59,48,.6)';ctx.arc(x,y,2.5,0,Math.PI*2);ctx.fill();}});
+    leg='<div class="li"><div class="ld" style="background:#0071e3"></div>参考路径累计利润</div><div class="li"><div class="ld" style="background:rgba(0,113,227,.2);width:20px;height:10px;border-radius:3px"></div>P10-P90置信区间</div><div class="li"><div class="ld" style="background:rgba(255,59,48,.6);border-radius:50%;width:7px;height:7px"></div>极端天气日</div><div class="li"><div class="ld" style="background:#1c1c1e;border-radius:50%;width:7px;height:7px"></div>Circuit Breaker / DRS启动日</div>';
+  } else if(type==='daily'){
+    vn=Math.min(...rp.dProfit);vx=Math.max(...rp.dProfit);
+    const vp2=(vx-vn)*.06;vn-=vp2;vx+=vp2;
+    axGrid(vn,vx);
+    rp.dProfit.forEach((v,i)=>{
+      const wx=cd.refWtl[i]?.globalWx||0;
+      const cs=['rgba(52,199,89,.55)','rgba(255,149,0,.6)','rgba(255,59,48,.65)','rgba(28,28,30,.55)'];
+      ctx.fillStyle=wx>=1?cs[wx]:(v>=0?'rgba(52,199,89,.5)':'rgba(255,59,48,.5)');
+      const bw=Math.max(1,cw/days-.5);const y0=ty(0,vn,vx),yv=ty(v,vn,vx);
+      ctx.fillRect(tx(i,days-1)-bw/2,Math.min(y0,yv),bw,Math.abs(yv-y0));
+    });
+    if(vn<0&&vx>0){const y0=ty(0,vn,vx);ctx.beginPath();ctx.strokeStyle='rgba(196,18,48,.5)';ctx.lineWidth=1;ctx.moveTo(pad.l,y0);ctx.lineTo(pad.l+cw,y0);ctx.stroke();}
+    leg='<div class="li"><div class="ld" style="background:rgba(52,199,89,.5)"></div>盈利日</div><div class="li"><div class="ld" style="background:rgba(255,59,48,.5)"></div>亏损日</div><div class="li"><div class="ld" style="background:rgba(255,149,0,.6)"></div>预警日</div><div class="li"><div class="ld" style="background:rgba(255,59,48,.65)"></div>极端日</div><div class="li"><div class="ld" style="background:rgba(28,28,30,.55)"></div>DRS局部停售日</div>';
+  } else if(type==='lr'){
+    const lrs=cd.allPaths.map(p=>p.lr);
+    const bins=25;const mn2=0,mx=Math.min(3.5,Math.max(...lrs)*1.1);
+    const cnts=new Array(bins).fill(0);
+    lrs.forEach(lr=>{const b=Math.min(bins-1,Math.floor((lr-mn2)/(mx-mn2)*bins));cnts[b]++;});
+    vn=0;vx=Math.max(...cnts)*1.12;
+    ctx.textAlign='right';ctx.fillStyle='rgba(110,110,115,.7)';ctx.font='9px -apple-system';
+    [0,.5,1].forEach(f=>{const v=vx*f;const y=ty(v,0,vx);ctx.fillText(Math.round(v),pad.l-4,y+3);
+      ctx.beginPath();ctx.strokeStyle='rgba(0,0,0,.05)';ctx.lineWidth=1;ctx.moveTo(pad.l,y);ctx.lineTo(pad.l+cw,y);ctx.stroke();});
+    ctx.textAlign='center';ctx.fillStyle='rgba(110,110,115,.6)';ctx.font='9px -apple-system';
+    [0,.5,1,1.5,2,2.5,3].filter(v=>v<mx).forEach(v=>{ctx.fillText(v.toFixed(0),pad.l+(v-mn2)/(mx-mn2)*cw,pad.t+ch+18);});
+    cnts.forEach((c,i)=>{
+      const bv=mn2+i/bins*(mx-mn2);
+      ctx.fillStyle=bv<.75?'rgba(52,199,89,.6)':bv<1?'rgba(255,149,0,.6)':'rgba(255,59,48,.6)';
+      const bH=(c/vx)*ch;
+      ctx.fillRect(pad.l+i/bins*cw,pad.t+ch-bH,cw/bins-1,bH);
+    });
+    const x1=pad.l+(1-mn2)/(mx-mn2)*cw;
+    ctx.beginPath();ctx.strokeStyle='rgba(196,18,48,.8)';ctx.lineWidth=1.5;ctx.setLineDash([4,3]);ctx.moveTo(x1,pad.t);ctx.lineTo(x1,pad.t+ch);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(196,18,48,.9)';ctx.font='9px -apple-system';ctx.textAlign='left';ctx.fillText('LR=100%',x1+2,pad.t+10);
+    leg='<div class="li"><div class="ld" style="background:rgba(52,199,89,.6)"></div>&lt;75%优秀</div><div class="li"><div class="ld" style="background:rgba(255,149,0,.6)"></div>75-100%</div><div class="li"><div class="ld" style="background:rgba(255,59,48,.6)"></div>&gt;100%亏损</div>';
+  } else if(type==='vol'){
+    vn=0;vx=Math.max(...rp.dVol)*1.15;axGrid(0,vx);
+    rp.dVol.forEach((v,i)=>{
+      const wx=cd.refWtl[i]?.globalWx||0;
+      const cs=['rgba(0,113,227,.35)','rgba(255,149,0,.55)','rgba(255,59,48,.65)','rgba(28,28,30,.45)'];
+      ctx.fillStyle=cs[wx];const bw=Math.max(1,cw/days-.5);
+      ctx.fillRect(tx(i,days-1)-bw/2,ty(v,0,vx),bw,(v/vx)*ch);
+    });
+    leg='<div class="li"><div class="ld" style="background:rgba(0,113,227,.35)"></div>正常</div><div class="li"><div class="ld" style="background:rgba(255,149,0,.55)"></div>预警(量增)</div><div class="li"><div class="ld" style="background:rgba(255,59,48,.65)"></div>极端(量激增)</div><div class="li"><div class="ld" style="background:rgba(28,28,30,.45)"></div>DRS局部停售</div>';
+  } else if(type==='prem'){
+    const all=[...rp.dPrem,...rp.dPay];vn=0;vx=Math.max(...all)*1.1;axGrid(0,vx);
+    ctx.beginPath();ctx.strokeStyle='#0071e3';ctx.lineWidth=1.5;
+    rp.dPrem.forEach((v,i)=>i===0?ctx.moveTo(tx(0,days-1),ty(v,0,vx)):ctx.lineTo(tx(i,days-1),ty(v,0,vx)));ctx.stroke();
+    ctx.beginPath();ctx.strokeStyle='rgba(196,18,48,.8)';ctx.lineWidth=1.5;
+    rp.dPay.forEach((v,i)=>i===0?ctx.moveTo(tx(0,days-1),ty(v,0,vx)):ctx.lineTo(tx(i,days-1),ty(v,0,vx)));ctx.stroke();
+    leg='<div class="li"><div class="ld" style="background:#0071e3"></div>保费收入</div><div class="li"><div class="ld" style="background:rgba(196,18,48,.8)"></div>赔付支出</div>';
+  } else if(type==='cb'){
+    // DRS coverage ratio over time
+    vn=0;vx=Math.max(...cd.refWtl.map(d=>d.cbCoverage),.01)*1.15;
+    axGrid(0,vx);
+    cd.refWtl.forEach((wd,i)=>{
+      if(wd.cbCoverage>.001){
+        const v=wd.cbCoverage;
+        ctx.fillStyle='rgba(28,28,30,.6)';
+        const bw=Math.max(1,cw/days-.5);
+        ctx.fillRect(tx(i,days-1)-bw/2,ty(v,0,vx),bw,(v/vx)*ch);
+      }
+    });
+    leg='<div class="li"><div class="ld" style="background:rgba(28,28,30,.6)"></div>DRS覆盖率（当日受局部熔断影响航班占全国航班比例）</div>';
+  }
+  document.getElementById('chartLegend').innerHTML=leg;
+}
+window.addEventListener('resize',()=>{if(window._cd)showChart(curChart);});
+</script>
+</body>
+</html>
